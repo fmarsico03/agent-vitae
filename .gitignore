@@ -1,0 +1,26 @@
+# Secretos y credenciales
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*credentials*.json
+*service-account*.json
+
+# Entornos y cachés
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+node_modules/
+
+# Sistema y editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# CV con datos personales (se copia al deployar)
+agent/static/cv.pdf
