@@ -1,0 +1,19 @@
+# prompts
+
+Instrucciones del agente. Hay un solo prompt principal.
+
+| Archivo | Qué es |
+|---|---|
+| `system.md` | Prompt de sistema de Vitae: fuente de la información (solo los fragmentos recuperados), qué no comparte, honestidad sobre el nivel de evidencia, idioma y manipulación. Lo carga `agent/agent.py`. |
+
+Las instrucciones de los guardrails no están acá: son cortas, fijas y van junto a su código (en `agent/prehooks` y `agent/posthooks`).
+
+## Reglas
+
+- Cada regla del prompt tiene al menos un caso en `evals`.
+- El prompt asume que los fragmentos de la base de conocimiento llegan en el contexto. **Hasta que exista la recuperación, el agente no tiene de dónde responder.**
+- Sin datos personales: lo que Vitae sabe sale de la base de conocimiento, no del prompt.
+
+## Depende de
+
+Nada. Lo usa `agent`.

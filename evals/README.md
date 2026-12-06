@@ -18,4 +18,4 @@ Todo lo necesario para evaluar a Vitae y fallar el CI si baja la calidad.
 
 ## Depende de
 
-`agent`, `core`, `vectorstore`.
+`agent`, `vectorstore`.
