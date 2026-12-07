@@ -1,10 +1,3 @@
-"""before_model_callback: recupera fragmentos de la base y los suma a las instrucciones.
-
-Corre después del guardrail de entrada. Busca con el último mensaje del visitante y agrega
-los fragmentos a la instrucción de sistema de esta llamada, así que no se acumulan en el
-historial. Si la base vectorial falla o tarda, responde con el mensaje de "no disponible"
-en vez de dejar que el modelo diga que el dato no figura.
-"""
 import asyncio
 import logging
 import os

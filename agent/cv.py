@@ -16,7 +16,6 @@ def cv_url() -> str:
         return explicit
     protocol = os.getenv("VITAE_A2A_PROTOCOL", "http")
     host = os.getenv("VITAE_A2A_HOST", "localhost")
-    # En Cloud Run (https) el host público no lleva puerto.
     port = f":{os.getenv('PORT', '8000')}" if protocol == "http" else ""
     return f"{protocol}://{host}{port}{CV_ROUTE}"
 
