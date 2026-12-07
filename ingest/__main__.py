@@ -1,0 +1,51 @@
+"""Carga la base de conocimiento en la base vectorial.
+
+    python -m ingest --dry-run           muestra los fragmentos, sin llamar a nada
+    python -m ingest                     carga en la base de VITAE_VECTORSTORE (mock por defecto)
+    python -m ingest --store pinecone    carga en Pinecone
+
+Idempotente: reemplaza los fragmentos existentes y borra los que ya no están en el markdown.
+"""
+import argparse
+import sys
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+from ingest.chunker import KNOWLEDGE_DIR, chunk_dir
+from vectorstore import get_store
+
+ENV_FILE = Path(__file__).resolve().parent.parent / "agent" / ".env"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m ingest", description=__doc__.splitlines()[0])
+    parser.add_argument("--dry-run", action="store_true", help="solo muestra los fragmentos")
+    parser.add_argument("--store", choices=["mock", "pinecone"], help="pisa VITAE_VECTORSTORE")
+    parser.add_argument("--dir", type=Path, default=KNOWLEDGE_DIR, help="carpeta de los .md")
+    args = parser.parse_args(argv)
+
+    load_dotenv(ENV_FILE)
+    fragments = chunk_dir(args.dir)
+
+    if args.dry_run:
+        for f in fragments:
+            print(f"── {f.id}  ({len(f.text)} caracteres)")
+            print(f.text, end="\n\n")
+        print(f"{len(fragments)} fragmentos de {len({f.metadata['doc'] for f in fragments})} documentos.")
+        return 0
+
+    store = get_store(args.store)
+    previous = store.list_ids()
+    store.upsert(fragments)
+    stale = sorted(previous - {f.id for f in fragments})
+    if stale:
+        store.delete(stale)
+    print(f"Cargados {len(fragments)} fragmentos; borrados {len(stale)} que ya no existen.")
+    for id_ in stale:
+        print(f"  - {id_}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
