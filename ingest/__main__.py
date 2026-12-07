@@ -35,7 +35,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{len(fragments)} fragmentos de {len({f.metadata['doc'] for f in fragments})} documentos.")
         return 0
 
-    store = get_store(args.store)
+    store = get_store(args.store, create_if_missing=True)
     previous = store.list_ids()
     store.upsert(fragments)
     stale = sorted(previous - {f.id for f in fragments})

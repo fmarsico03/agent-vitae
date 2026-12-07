@@ -79,7 +79,7 @@ def test_mock_recupera_el_fragmento_mas_parecido():
 
 def test_ingesta_idempotente_y_borra_lo_que_ya_no_existe(tmp_path, monkeypatch):
     store = get_store("mock")
-    monkeypatch.setattr("ingest.__main__.get_store", lambda kind: store)
+    monkeypatch.setattr("ingest.__main__.get_store", lambda kind, **_: store)
     _write(tmp_path, "perfil.md", "# Perfil\n\n## A\n\nuno\n\n## B\n\ndos\n")
 
     main(["--dir", str(tmp_path)])

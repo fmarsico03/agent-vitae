@@ -14,6 +14,7 @@ class PineconeStore:
         namespace: str,
         cloud: str,
         region: str,
+        create_if_missing: bool = False,
     ):
         from pinecone import Pinecone, ServerlessSpec
 
@@ -21,6 +22,10 @@ class PineconeStore:
         self.namespace = namespace
         client = Pinecone(api_key=api_key)
         if not client.has_index(index_name):
+            if not create_if_missing:
+                raise RuntimeError(
+                    f"No existe el índice {index_name!r} en Pinecone: correr python -m ingest --store pinecone."
+                )
             client.create_index(
                 name=index_name,
                 dimension=embedder.dimension,

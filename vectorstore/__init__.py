@@ -8,9 +8,12 @@ import os
 from vectorstore.base import Embedder, Fragment, Match, VectorStore
 
 
-def get_store(kind: str | None = None) -> VectorStore:
-    """Arma la base vectorial según `kind` o, si no se pasa, VITAE_VECTORSTORE."""
-    kind = (kind or os.getenv("VITAE_VECTORSTORE", "mock")).lower()
+def get_store(kind: str | None = None, *, create_if_missing: bool = False) -> VectorStore:
+    """Arma la base vectorial según `kind` o, si no se pasa, VITAE_VECTORSTORE.
+
+    `create_if_missing` crea el índice de Pinecone si no existe (solo la ingesta lo pide).
+    """
+    kind = (kind or os.getenv("VITAE_VECTORSTORE") or "mock").lower()
     if kind == "mock":
         from vectorstore.embeddings import HashEmbedder
         from vectorstore.memory import MemoryStore
@@ -31,6 +34,7 @@ def get_store(kind: str | None = None) -> VectorStore:
             namespace=os.getenv("PINECONE_NAMESPACE", "cv"),
             cloud=os.getenv("PINECONE_CLOUD", "aws"),
             region=os.getenv("PINECONE_REGION", "us-east-1"),
+            create_if_missing=create_if_missing,
         )
     raise ValueError(f"VITAE_VECTORSTORE desconocido: {kind!r} (mock o pinecone)")
 
