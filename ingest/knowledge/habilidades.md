@@ -1,65 +1,50 @@
-# Habilidades y nivel de evidencia
+# Habilidades y dónde las usó
 
-**Fuentes:** CV (v2), programa del curso AI Engineering de Coderhouse y aclaraciones del autor sobre dónde usó cada habilidad.
+**Fuentes:** CV (v2), programa del curso AI Engineering de Coderhouse, README de los proyectos y aclaraciones del autor.
 
 ## IA
 
-| Habilidad | Evidencia |
-|---|---|
-| Google ADK | Trabajo actual (orquestador multi-agente con ADK) |
-| Vertex AI (Agent Engine) | CV (lista); el resumen del CV menciona agentes con Vertex AI |
-| Vertex AI Search | Trabajo actual |
-| Model Armor | Trabajo actual |
-| LiteLLM | Trabajo actual |
-| A2A | Trabajo actual (interoperabilidad de agentes) |
-| MCP | Trabajo actual (interoperabilidad de agentes) |
-| Evals y observabilidad de agentes | Trabajo actual (scaffolding de agentes con evals y observabilidad); Curso (Arize Phoenix y LangSmith) |
-| Gobernanza de IA | Trabajo actual (desarrollo de políticas) |
-| Spec-Driven Development (SDD) | Trabajo actual (webs internas) |
-| LangGraph | CV (lista); Curso (agentes, ciclos ReAct, persistencia, multi-agente) |
-| RAG | CV (lista); Curso (embeddings, chunking, ChromaDB, Pinecone, recuperación híbrida) |
-| LangChain / LCEL | Curso |
+- **Google ADK:** lo usa en su trabajo actual (orquestador multi-agente) y en Vitae, este agente.
+- **Vertex AI y Agent Engine:** desarrolla agentes con Vertex AI y usa Agent Engine en su trabajo actual.
+- **Vertex AI Search:** lo usa en su trabajo actual.
+- **Model Armor:** lo usa en su trabajo actual.
+- **LiteLLM:** lo usa en su trabajo actual.
+- **A2A:** lo usa en su trabajo actual para la interoperabilidad de agentes, y en Vitae, que se expone por A2A.
+- **MCP:** lo usa en su trabajo actual para la interoperabilidad de agentes. También fue tema del curso AI Engineering.
+- **Evals y observabilidad de agentes:** en su trabajo actual desarrolla scaffolding de agentes con evals y observabilidad. En el curso vio Arize Phoenix y LangSmith.
+- **Gobernanza de IA:** participa en el desarrollo de políticas de gobernanza de IA en su trabajo actual.
+- **Spec-Driven Development (SDD):** lo usa para desarrollar webs internas en su trabajo actual.
+- **RAG y Pinecone:** construyó un RAG híbrido con Pinecone (BM25 más búsqueda semántica, con métricas de recuperación) como proyecto del curso, y el RAG de Vitae sobre Pinecone. En el curso vio además embeddings, chunking y ChromaDB.
+- **LangGraph:** construyó un orquestador multi-agente con LangGraph como proyecto del curso (supervisor, agentes ReAct y estado compartido).
+- **LangChain y LCEL:** los usó en el RAG híbrido del curso (EnsembleRetriever y una cadena LCEL con salida Pydantic).
 
 ## Backend
 
-| Habilidad | Evidencia |
-|---|---|
-| Python con FastAPI | Trabajo actual |
-| Pydantic | Trabajo actual |
-| Java con Spring Boot | Trabajo anterior (Certant: módulos bancarios, testing con Mockito) |
-| GoLang | CV (lista) |
-| TypeScript | Facultad |
+- **Python, FastAPI y Pydantic:** los usa en su trabajo actual.
+- **Java con Spring Boot:** lo usó en Certant, en módulos bancarios, con testing en Mockito.
+- **GoLang:** lo usó en proyectos personales y en cursos.
+- **TypeScript:** lo usó en la facultad.
 
 ## Infraestructura
 
-| Habilidad | Evidencia |
-|---|---|
-| Terraform | Trabajo anterior (GoCloud, entornos AWS) |
-| Docker | Trabajo anterior (GoCloud) |
-| Kubernetes | Trabajo anterior (GoCloud) |
-| GitLab CI | Trabajo actual (CI/CD del orquestador) |
-| Linux, Git | Trabajo anterior (GoCloud) |
+- **Terraform:** lo usó en GoCloud para infraestructura como código en entornos AWS.
+- **Docker y Kubernetes:** los usó en GoCloud.
+- **GitLab CI:** lo usa en su trabajo actual para el CI/CD del orquestador multi-agente.
+- **Linux y Git:** los usó en GoCloud.
 
 ## Cloud
 
-| Habilidad | Evidencia |
-|---|---|
-| GCP: Cloud Run | Trabajo actual |
-| GCP: Secret Manager, IAM, Cloud Storage | CV (lista) |
-| AWS: EC2, ECS, S3, Lambda | CV (lista); Trabajo anterior (GoCloud, IaC en AWS); certificación AWS Certified Cloud Practitioner |
+- **Google Cloud:** usa Cloud Run, Secret Manager, IAM y Cloud Storage en su trabajo actual.
+- **AWS:** en GoCloud trabajó con EC2, ECS, S3 y Lambda, y con infraestructura como código en AWS. Tiene la certificación AWS Certified Cloud Practitioner.
 
 ## Bases de datos
 
-| Habilidad | Evidencia |
-|---|---|
-| MySQL | Trabajo anterior (Certant) |
-| PostgreSQL, MongoDB | Facultad |
+- **MySQL:** lo usó en Certant.
+- **PostgreSQL y MongoDB:** los usó en la facultad.
+- **Bases vectoriales:** Pinecone en sus proyectos de RAG; ChromaDB fue tema del curso.
 
-## Integraciones
+## Integraciones y APIs de modelos
 
-| Habilidad | Evidencia |
-|---|---|
-| APIs de Jira y SAP LeanIX | Trabajo actual |
-| API de Gemini | Autor (sin contexto) |
-| API de Claude (Anthropic) | Autor (sin contexto) |
-| API de ChatGPT (OpenAI) | Autor (sin contexto) |
+- **APIs de Jira y SAP LeanIX:** integra agentes con ellas en su trabajo actual.
+- **API de Gemini:** la usa en Vitae y en sus proyectos del curso.
+- **APIs de Claude (Anthropic) y de ChatGPT (OpenAI):** las usó en cursos.

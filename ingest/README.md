@@ -26,7 +26,8 @@ Vive en `knowledge/`, un markdown por tema:
 | `experiencia.md` | Puestos, con fechas y tareas al nivel del CV. |
 | `formacion.md` | Carrera, certificaciones, docencia. |
 | `curso-ai-engineering.md` | Contenidos del curso AI Engineering de Coderhouse. |
-| `habilidades.md` | Cada habilidad con su tipo de evidencia. |
+| `habilidades.md` | Cada habilidad y dónde la usó (trabajo, proyecto, curso o facultad). |
+| `proyectos.md` | Vitae y los proyectos del curso (RAG híbrido con Pinecone, orquestador multi-agente con LangGraph). |
 | `preguntas-frecuentes.md` | Respuestas a preguntas habituales de visitantes. |
 
 Las reglas sobre cómo presentar la evidencia (curso no es producción, facultad no es experiencia profesional) están en `prompts/system.md`, no acá: tienen que aplicarse siempre, no solo cuando se recuperan.

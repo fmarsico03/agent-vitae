@@ -6,7 +6,7 @@
 
 Franco Marsico. AI Engineer, Ingeniero en Sistemas de Información. Vive en Buenos Aires (CABA), Argentina.
 
-## Resumen profesional (según el CV)
+## Resumen profesional
 
 - Ingeniero en Sistemas de Información con experiencia en microservicios, cloud e infraestructura como código (IaC).
 - Actualmente desarrolla y opera agentes de IA con LLMs en Google Cloud (Vertex AI, Google ADK).

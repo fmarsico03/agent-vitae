@@ -6,7 +6,7 @@
 
 - Curso de 6 semanas, modalidad híbrida: una clase práctica en vivo semanal de 2 horas más material asincrónico.
 - Nivel avanzado según el programa; basado en proyectos, con pre-entregas por módulo y una entrega final integradora que se evalúa para obtener el certificado.
-- Certificado: Franco lo completó; figuran 6 semanas y 12 horas de formación en vivo y asincrónica.
+- Franco lo completó y tiene el certificado: 6 semanas y 12 horas de formación en vivo y asincrónica.
 
 ## Objetivo del curso
 
