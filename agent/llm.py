@@ -15,7 +15,7 @@ model = os.getenv("Model")
 model_fallback = os.getenv("Model_Fallback")
 model_guardrail = os.getenv("Model_Guardrail")
 model_guardrail_fallback = os.getenv("Model_Guardrail_Fallback")
-guardrail_timeout_s = float(os.getenv("VITAE_GUARDRAIL_TIMEOUT_S", "8"))
+guardrail_timeout_s = float(os.getenv("VITAE_GUARDRAIL_TIMEOUT_S") or "4")
 
 logger = logging.getLogger(__name__)
 
