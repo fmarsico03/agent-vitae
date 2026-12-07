@@ -35,7 +35,7 @@ deploy    empaqueta; no tiene lógica
 ## Fuera de este repo
 
 - **Front:** repo aparte; el único contrato con el agente es A2A.
-- **Especificación, spike y base de conocimiento:** viven por ahora en el proyecto "Cursos" de Claude.
+- **Especificación y spike:** viven por ahora en el proyecto "Cursos" de Claude. La base de conocimiento ya está en [`ingest/knowledge/`](ingest/knowledge/).
 
 ## Decisiones ya tomadas
 
