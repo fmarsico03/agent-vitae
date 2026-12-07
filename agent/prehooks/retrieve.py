@@ -59,7 +59,7 @@ def format_fragments(matches: list[Match]) -> str:
     if not matches:
         return f"{HEADER}\n\n{NO_FRAGMENTS}"
     blocks = [
-        f'<fragmento id="{m.id}" fuente="{m.metadata.get("source", "")}">\n{m.text}\n</fragmento>'
+        f'<fragmento id="{m.id}">\n{m.text}\n</fragmento>'
         for m in matches
     ]
     return HEADER + "\n\n" + "\n\n".join(blocks)

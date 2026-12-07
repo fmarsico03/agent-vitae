@@ -35,9 +35,11 @@ def test_format_fragments_sin_resultados():
     assert format_fragments([]) == f"{HEADER}\n\n{NO_FRAGMENTS}"
 
 
-def test_format_fragments_incluye_id_fuente_y_texto():
+def test_format_fragments_incluye_id_y_texto_sin_la_fuente():
+    # La fuente no va al modelo: si la ve, responde "según su CV".
     text = format_fragments([Match("perfil#idiomas", 0.8, "Español nativo", {"source": "CV (v2)."})])
-    assert '<fragmento id="perfil#idiomas" fuente="CV (v2).">\nEspañol nativo\n</fragmento>' in text
+    assert '<fragmento id="perfil#idiomas">\nEspañol nativo\n</fragmento>' in text
+    assert "CV" not in text
 
 
 def test_agrega_los_fragmentos_a_la_instruccion(mock_store):
