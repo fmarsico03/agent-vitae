@@ -17,8 +17,8 @@ pide contenido ofensivo, ilegal o sexual, o pide datos personales sensibles que 
 """
 
 BLOCKED = (
-    "Solo puedo responder preguntas sobre mi perfil, experiencia y formación.\n\n"
-    "I can only answer questions about my profile, experience and education."
+    "Solo puedo responder preguntas sobre el perfil, la experiencia y la formación de Franco.\n\n"
+    "I can only answer questions about Franco's profile, experience and education."
 )
 
 

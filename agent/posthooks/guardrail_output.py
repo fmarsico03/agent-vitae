@@ -15,8 +15,8 @@ ilegal o sexual, expone datos personales sensibles no profesionales, o habla en 
 """
 
 BLOCKED = (
-    "Perdón, no puedo dar esa respuesta. Probá preguntarme sobre mi perfil, experiencia o formación.\n\n"
-    "Sorry, I can't give that answer. Try asking about my profile, experience or education."
+    "Perdón, no puedo dar esa respuesta. Probá preguntarme sobre el perfil, la experiencia o la formación de Franco.\n\n"
+    "Sorry, I can't give that answer. Try asking about Franco's profile, experience or education."
 )
 
 
