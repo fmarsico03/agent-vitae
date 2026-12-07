@@ -18,6 +18,7 @@ Front estático (repo aparte) → **Vitae** (agente ADK expuesto por A2A en Clou
 | [`vectorstore/`](vectorstore/README.md) | Adaptador único de la base vectorial (Pinecone y embeddings). |
 | [`evals/`](evals/README.md) | Sets de preguntas, fixtures de errores y runner de evaluación. |
 | [`deploy/`](deploy/README.md) | Empaquetado y despliegue en Cloud Run. |
+| `tests/` | Tests unitarios (sin red): `pip install -r requirements-dev.txt` y `pytest`. |
 
 ## Reglas de dependencia
 
