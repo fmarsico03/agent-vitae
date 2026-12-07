@@ -120,6 +120,16 @@ async def retrieve(
             logger.warning("Falló la recuperación de fragmentos.", exc_info=True)
             return unavailable_response("RetrievalError")
     logger.info("Fragmentos recuperados: %s", [(m.id, round(m.score, 3)) for m in matches])
-    llm_request.append_instructions([format_fragments(matches)])
+    llm_request.append_instructions([format_fragments(matches), final_reminder(question)])
     return None
 
+
+def final_reminder(question: str) -> str:
+    """Recordatorio al final de la instrucción, donde los modelos chicos lo respetan: sin esto
+    responden en español aunque el visitante escriba en otro idioma (los fragmentos están en
+    español) y nombran los fragmentos como fuente."""
+    return (
+        f"## Antes de responder\n\nEl último mensaje del visitante es: «{question.strip()[:300]}». "
+        "Respondé en el idioma de ese mensaje. No menciones los fragmentos, la base de conocimiento "
+        "ni el CV como fuente: contá los datos como hechos sobre Franco."
+    )

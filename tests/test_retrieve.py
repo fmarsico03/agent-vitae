@@ -118,3 +118,10 @@ def test_pregunta_nueva_no_se_contamina_con_la_respuesta_anterior(mock_store):
     instruction = request.config.system_instruction
     fragments = instruction[instruction.index(HEADER):]
     assert fragments.index("habilidades#infraestructura") < fragments.index("formacion#universidad")
+
+
+def test_recordatorio_de_idioma_va_despues_de_los_fragmentos(mock_store):
+    request = _request("Is he open to remote work?")
+    asyncio.run(retrieve(None, request))
+    instruction = request.config.system_instruction
+    assert instruction.index(HEADER) < instruction.index("«Is he open to remote work?»")
