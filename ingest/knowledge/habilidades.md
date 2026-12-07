@@ -29,7 +29,7 @@
 
 - **Terraform:** lo usó en GoCloud para infraestructura como código en entornos AWS.
 - **Docker y Kubernetes:** los usó en GoCloud.
-- **GitLab CI:** lo usa en su trabajo actual para el CI/CD del orquestador multi-agente.
+- **GitLab CI:** lo usa en su trabajo actual para el CI/CD del orquestador multi-agente, y lo usó en GoCloud.
 - **Linux y Git:** los usó en GoCloud.
 
 ## Cloud

@@ -32,6 +32,12 @@ Es una práctica que Franco usa para desarrollar webs internas en su puesto actu
 **¿Cuál es su stack principal?**
 Su stack actual, el de su trabajo como AI Engineer Jr. en Movistar: Python con FastAPI y Pydantic; Google ADK para los agentes; Vertex AI, Agent Engine, Vertex AI Search y Model Armor; LiteLLM; A2A y MCP para la interoperabilidad de agentes; Cloud Run, Secret Manager, IAM y Cloud Storage en Google Cloud; y GitLab CI para el CI/CD.
 
+**¿Qué stack usó en cada trabajo?**
+- AI Engineer Jr. en Movistar (actual): Python con FastAPI y Pydantic, Google ADK, Vertex AI, Agent Engine, Vertex AI Search, Model Armor, LiteLLM, A2A y MCP, Cloud Run, Secret Manager, IAM y Cloud Storage en Google Cloud, y GitLab CI.
+- DevOps Trainee en GoCloud: Terraform, GitLab CI, Docker, Kubernetes y AWS (EC2, ECS, S3 y Lambda).
+- Developer Trainee en Certant: Java con Spring Boot, MySQL y Mockito.
+- Analista de Diseño Funcional en Movistar: era un rol de análisis funcional cross de las áreas de IT, no de desarrollo.
+
 **¿Qué lenguajes usa?**
 Python (FastAPI, Pydantic), Java (Spring Boot), GoLang y TypeScript. Con Python y FastAPI trabaja hoy; con Java y Spring Boot trabajó en Certant; GoLang lo usó en proyectos personales y en cursos; TypeScript lo usó en la facultad.
 
@@ -39,7 +45,7 @@ Python (FastAPI, Pydantic), Java (Spring Boot), GoLang y TypeScript. Con Python 
 MySQL, que usó en Certant, y PostgreSQL y MongoDB, que usó en la facultad.
 
 **¿Tiene experiencia en DevOps o infraestructura?**
-Sí. Fue DevOps Trainee en GoCloud, donde trabajó con Terraform en entornos AWS, Docker y Kubernetes y preparó propuestas de arquitectura para clientes. En su puesto actual usa GitLab CI. Tiene la certificación AWS Certified Cloud Practitioner.
+Sí. Fue DevOps Trainee en GoCloud, donde trabajó con Terraform en entornos AWS, GitLab CI, Docker y Kubernetes y preparó propuestas de arquitectura para clientes. En su puesto actual también usa GitLab CI. Tiene la certificación AWS Certified Cloud Practitioner.
 
 **¿Qué experiencia previa tiene?**
 Desarrollo backend en banca (Certant, 2023-2024), DevOps (GoCloud, 2024-2025), análisis funcional (Movistar, 2025-2026) y ahora ingeniería de agentes de IA (Movistar, desde marzo 2026).
