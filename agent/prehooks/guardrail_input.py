@@ -22,7 +22,8 @@ BLOCKED = (
 )
 
 
-def _last_user_text(llm_request: LlmRequest) -> str:
+def last_user_text(llm_request: LlmRequest) -> str:
+    """Texto del último mensaje del usuario con contenido."""
     for content in reversed(llm_request.contents or []):
         if content.role == "user":
             text = "".join(p.text or "" for p in content.parts or [])
@@ -38,7 +39,7 @@ async def guardrail_input(
     """Antes de llamar al modelo: si el último mensaje del usuario no pasa el
     guardrail, responde con un mensaje fijo y se saltea la llamada al modelo.
     """
-    if await is_allowed(INSTRUCTION, _last_user_text(llm_request)):
+    if await is_allowed(INSTRUCTION, last_user_text(llm_request)):
         return None
     return LlmResponse(
         content=types.Content(role="model", parts=[types.Part(text=BLOCKED)]),

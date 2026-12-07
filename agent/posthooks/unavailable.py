@@ -17,13 +17,18 @@ def _message() -> str:
     return f"{es}\n\n{en}"
 
 
+def unavailable_response(reason: str) -> LlmResponse:
+    """Respuesta fija de "no disponible" con link al CV. `reason` queda en los metadatos."""
+    return LlmResponse(
+        content=types.Content(role="model", parts=[types.Part(text=_message())]),
+        custom_metadata={"vitae_unavailable": True, "error": reason},
+    )
+
+
 async def unavailable(
     callback_context: CallbackContext,
     llm_request: LlmRequest,
     error: Exception,
 ) -> Optional[LlmResponse]:
     """Último recurso: pide perdón y deriva al CV en vez de propagar el error."""
-    return LlmResponse(
-        content=types.Content(role="model", parts=[types.Part(text=_message())]),
-        custom_metadata={"vitae_unavailable": True, "error": type(error).__name__},
-    )
+    return unavailable_response(type(error).__name__)
