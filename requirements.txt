@@ -1,6 +1,7 @@
 # Dependencias directas, fijadas a lo probado (Python 3.13).
 google-adk[a2a]==2.16.0
 google-genai==3.7.0
+pinecone==10.3.0
 python-dotenv==1.2.4
 starlette==1.10.0
 uvicorn==0.55.0
