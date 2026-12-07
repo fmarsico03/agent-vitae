@@ -2,7 +2,7 @@
 
 **Vitae** es un agente que funciona como punto de entrada a mi CV: responde sobre mi perfil, experiencia y formación a partir de una base de conocimiento curada. Está construido con Google ADK, se expone por el protocolo A2A y corre en Cloud Run. Es un proyecto personal de portfolio.
 
-**Estado: esqueleto.** La estructura y la responsabilidad de cada carpeta están fijadas. Lo único con código es el agente (`agent/`, `prompts/system.md`): un solo agente con guardrails de entrada y salida, modelo de respaldo, mensaje de "no disponible" con link al CV y exposición por A2A. Todavía no tiene recuperación, así que no puede responder sobre el CV. El resto se construye a medida que avanza el spike. Cómo correrlo: ver [`agent/README.md`](agent/README.md).
+**Estado: MVP local.** El agente responde sobre el CV: un solo agente con guardrails de entrada y salida, recuperación de fragmentos desde Pinecone, modelo de respaldo, mensaje de "no disponible" con link al CV y exposición por A2A. La base de conocimiento y su ingesta están en `ingest/`. Faltan evals, deploy y trazas. Cómo correrlo: ver [`agent/README.md`](agent/README.md).
 
 ## Arquitectura en una línea
 
@@ -23,7 +23,7 @@ Front estático (repo aparte) → **Vitae** (agente ADK expuesto por A2A en Clou
 ## Reglas de dependencia
 
 ```
-agent ──► vectorstore   (solo a través de su interfaz)
+agent ──► vectorstore   (solo a través de su interfaz; con mock, usa ingest.chunker para cargar la base en memoria)
 ingest ─► vectorstore
 evals ──► agent, vectorstore   (con mock o con servicios reales)
 deploy    empaqueta; no tiene lógica

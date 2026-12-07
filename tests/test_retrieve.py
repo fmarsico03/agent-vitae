@@ -1,0 +1,70 @@
+import asyncio
+
+import pytest
+from google.adk.models.llm_request import LlmRequest
+from google.genai import types
+
+from agent.prehooks import retrieve as retrieve_module
+from agent.prehooks.retrieve import HEADER, NO_FRAGMENTS, format_fragments, retrieve
+from vectorstore import Fragment, Match, get_store
+
+
+def _request(text: str) -> LlmRequest:
+    return LlmRequest(
+        contents=[types.Content(role="user", parts=[types.Part(text=text)])],
+        config=types.GenerateContentConfig(system_instruction="Prompt base."),
+    )
+
+
+@pytest.fixture
+def mock_store(monkeypatch):
+    monkeypatch.setenv("VITAE_VECTORSTORE", "mock")
+    monkeypatch.delenv("VITAE_RETRIEVAL_MIN_SCORE", raising=False)
+    store = get_store("mock")
+    store.upsert(
+        [
+            Fragment("habilidades#infraestructura", "Terraform Docker Kubernetes en GoCloud", {"source": "CV"}),
+            Fragment("formacion#universidad", "Ingeniería en Sistemas en UTN FRBA", {"source": "CV"}),
+        ]
+    )
+    monkeypatch.setattr(retrieve_module, "_store", store)
+    return store
+
+
+def test_format_fragments_sin_resultados():
+    assert format_fragments([]) == f"{HEADER}\n\n{NO_FRAGMENTS}"
+
+
+def test_format_fragments_incluye_id_fuente_y_texto():
+    text = format_fragments([Match("perfil#idiomas", 0.8, "Español nativo", {"source": "CV (v2)."})])
+    assert '<fragmento id="perfil#idiomas" fuente="CV (v2).">\nEspañol nativo\n</fragmento>' in text
+
+
+def test_agrega_los_fragmentos_a_la_instruccion(mock_store):
+    request = _request("¿Usó Kubernetes?")
+    assert asyncio.run(retrieve(None, request)) is None
+    instruction = request.config.system_instruction
+    assert instruction.startswith("Prompt base.")
+    assert HEADER in instruction
+    assert instruction.index("habilidades#infraestructura") < instruction.index("formacion#universidad")
+
+
+def test_umbral_deja_afuera_lo_poco_parecido(mock_store, monkeypatch):
+    monkeypatch.setenv("VITAE_RETRIEVAL_MIN_SCORE", "0.99")
+    request = _request("¿Usó Kubernetes?")
+    asyncio.run(retrieve(None, request))
+    assert NO_FRAGMENTS in request.config.system_instruction
+
+
+def test_si_falla_la_base_responde_no_disponible(monkeypatch):
+    class Broken:
+        def query(self, text, top_k):
+            raise ConnectionError("Pinecone caído")
+
+    monkeypatch.setattr(retrieve_module, "_store", Broken())
+    request = _request("¿Usó Kubernetes?")
+    response = asyncio.run(retrieve(None, request))
+    assert response is not None
+    assert response.custom_metadata["vitae_unavailable"] is True
+    assert response.custom_metadata["error"] == "RetrievalError"
+    assert HEADER not in (request.config.system_instruction or "")

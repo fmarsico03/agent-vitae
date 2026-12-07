@@ -4,6 +4,7 @@ from google.adk.agents import Agent
 
 from agent.llm import model
 from agent.prehooks.guardrail_input import guardrail_input
+from agent.prehooks.retrieve import retrieve
 from agent.posthooks.guardrail_output import guardrail_output
 from agent.posthooks.route_model import route_model
 from agent.posthooks.unavailable import unavailable
@@ -19,7 +20,7 @@ root_agent = Agent(
         "de Franco Marsico, a partir de una base de conocimiento curada."
     ),
     instruction=SYSTEM_PROMPT,
-    before_model_callback=guardrail_input,
+    before_model_callback=[guardrail_input, retrieve],
     after_model_callback=guardrail_output,
     on_model_error_callback=[route_model, unavailable],
 )
