@@ -34,7 +34,7 @@ guardrail_output ──BLOCK──► mensaje fijo
 
 Los guardrails son **fail-open**: si sus dos modelos fallan o tardan más de `VITAE_GUARDRAIL_TIMEOUT_S`, dejan pasar. La recuperación no: sin la base, el agente diría que el dato no figura, así que responde "no disponible".
 
-La recuperación busca solo con el último mensaje. Una repregunta que depende de la anterior ("¿y en qué año?") puede traer fragmentos que no corresponden.
+La recuperación busca dos veces: con el último mensaje solo y con la última respuesta del agente más ese mensaje. La segunda resuelve repreguntas como "si" o "¿y en qué año?". Los dos rankings se intercalan, así que una pregunta nueva siempre trae primero su propio mejor resultado. El modelo, en cambio, recibe todo el historial de la sesión.
 
 ## Cómo correrlo
 

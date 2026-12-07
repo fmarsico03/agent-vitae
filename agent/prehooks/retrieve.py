@@ -15,6 +15,7 @@ from vectorstore import Match, VectorStore, get_store
 logger = logging.getLogger(__name__)
 
 HEADER = "## Fragmentos de la base de conocimiento"
+PREVIOUS_REPLY_CHARS = 1500
 NO_FRAGMENTS = "No se recuperó ningún fragmento para este mensaje."
 
 _store: VectorStore | None = None
@@ -55,6 +56,43 @@ def search(text: str) -> list[Match]:
     return [m for m in _get_store().query(text, top_k) if m.score >= min_score]
 
 
+def search_with_context(question: str, previous_reply: str) -> list[Match]:
+    """Busca con la pregunta sola y, si hay respuesta anterior, también con las dos juntas.
+
+    La pregunta sola sirve para temas nuevos; junto a la respuesta anterior, para repreguntas
+    como "si" o "¿y en qué año?". Los dos rankings se intercalan (1.º de la pregunta, 1.º con
+    contexto, 2.º de la pregunta…) en vez de ordenarse por puntaje: la respuesta anterior se
+    parece mucho a los fragmentos de los que salió y, por puntaje, taparía un tema nuevo.
+    """
+    rankings = [search(question)]
+    if previous_reply.strip():
+        rankings.append(search(f"{previous_reply[-PREVIOUS_REPLY_CHARS:]}\n\n{question}"))
+    merged: list[Match] = []
+    seen: set[str] = set()
+    for rank in range(max(len(r) for r in rankings)):
+        for ranking in rankings:
+            if rank < len(ranking) and ranking[rank].id not in seen:
+                seen.add(ranking[rank].id)
+                merged.append(ranking[rank])
+    top_k, _, _ = _settings()
+    return merged[:top_k]
+
+
+def previous_model_text(llm_request: LlmRequest) -> str:
+    """Texto de la última respuesta del agente antes del último mensaje del usuario."""
+    contents = llm_request.contents or []
+    seen_user = False
+    for content in reversed(contents):
+        text = "".join(p.text or "" for p in content.parts or [] if not p.thought)
+        if not text.strip():
+            continue
+        if content.role == "user" and not seen_user:
+            seen_user = True
+        elif content.role == "model" and seen_user:
+            return text
+    return ""
+
+
 def format_fragments(matches: list[Match]) -> str:
     if not matches:
         return f"{HEADER}\n\n{NO_FRAGMENTS}"
@@ -74,10 +112,14 @@ async def retrieve(
     if question.strip():
         _, _, timeout_s = _settings()
         try:
-            matches = await asyncio.wait_for(asyncio.to_thread(search, question), timeout_s)
+            matches = await asyncio.wait_for(
+                asyncio.to_thread(search_with_context, question, previous_model_text(llm_request)),
+                timeout_s,
+            )
         except Exception:
             logger.warning("Falló la recuperación de fragmentos.", exc_info=True)
             return unavailable_response("RetrievalError")
     logger.info("Fragmentos recuperados: %s", [(m.id, round(m.score, 3)) for m in matches])
     llm_request.append_instructions([format_fragments(matches)])
     return None
+
