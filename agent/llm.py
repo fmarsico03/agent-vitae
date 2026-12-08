@@ -21,6 +21,9 @@ model_fallback = os.getenv("Model_Fallback")
 model_guardrail = os.getenv("Model_Guardrail")
 model_guardrail_fallback = os.getenv("Model_Guardrail_Fallback")
 guardrail_timeout_s = float(os.getenv("VITAE_GUARDRAIL_TIMEOUT_S") or "4")
+# Plazo por llamada al modelo principal (y al de respaldo). Gemini no acepta menos de 10 s.
+# Principal + respaldo tienen que entrar en el timeout del front (45 s).
+model_timeout_s = max(10.0, float(os.getenv("VITAE_MODEL_TIMEOUT_S") or "15"))
 
 logger = logging.getLogger(__name__)
 

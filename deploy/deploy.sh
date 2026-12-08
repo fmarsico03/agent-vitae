@@ -26,6 +26,7 @@ ENV_VARS=(
   "GOOGLE_GENAI_USE_VERTEXAI=FALSE"
   "Model=gemini-4-hydrogen"
   "Model_Fallback=gemini-3.5-flash-lite"
+  "VITAE_MODEL_TIMEOUT_S=15"
   "Model_Guardrail=groq/openai/gpt-oss-20b"
   "Model_Guardrail_Fallback=gemini-3.5-flash-lite"
   "VITAE_GUARDRAIL_TIMEOUT_S=4"
