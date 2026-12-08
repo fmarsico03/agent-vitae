@@ -1,0 +1,42 @@
+# Recarga la base del agente (namespace cv) cuando se mergea un cambio que la afecta.
+# La ingesta es idempotente: reemplaza los fragmentos y borra los que ya no existen.
+name: ingest
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ingest/**
+      - vectorstore/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Nunca dos ingestas a la vez sobre el mismo namespace.
+concurrency:
+  group: ingest-cv
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      GOOGLE_GENAI_USE_VERTEXAI: "FALSE"
+      PINECONE_API_KEY: ${{ secrets.PINECONE_API_KEY }}
+      VITAE_VECTORSTORE: pinecone
+      VITAE_EMBEDDING_MODEL: gemini-embedding-001
+      VITAE_EMBEDDING_DIM: "768"
+      PINECONE_INDEX: vitae
+      PINECONE_NAMESPACE: cv
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements.txt
+      - run: python -m ingest --namespace "$PINECONE_NAMESPACE" | tee -a "$GITHUB_STEP_SUMMARY"
