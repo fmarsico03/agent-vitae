@@ -1,0 +1,39 @@
+# Lo que NO se sube a Cloud Build con `gcloud run deploy --source .`.
+# Sin este archivo gcloud usaría .gitignore, que deja afuera agent/static/cv.pdf.
+# El CV sí tiene que entrar en la imagen; los secretos no.
+
+.gcloudignore
+.git/
+.github/
+
+# Secretos (en Cloud Run vienen de Secret Manager)
+.env
+.env.*
+*.key
+*.pem
+*credentials*.json
+*service-account*.json
+
+# Entornos y cachés
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.adk/
+node_modules/
+
+# No van en la imagen
+evals/
+tests/
+ingest/
+deploy/
+requirements-dev.txt
+README.md
+
+# Sistema y editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
