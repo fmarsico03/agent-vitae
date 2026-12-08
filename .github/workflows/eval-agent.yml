@@ -1,0 +1,86 @@
+# Eval del agente con ADK Eval: corre los casos de evals/agent contra el agente real, con la
+# base del PR cargada en un namespace temporal de Pinecone, y juzga las respuestas.
+# Usa la key de Google del proyecto del CI: cada corrida completa gasta unas cientos de
+# llamadas a gemini-3.5-flash-lite.
+name: eval-agent
+
+on:
+  pull_request:
+    paths:
+      - prompts/**
+      - ingest/**
+      - agent/**
+      - vectorstore/**
+      - evals/agent/**
+      - requirements*.txt
+      - .github/workflows/eval-agent.yml
+  workflow_dispatch:
+    inputs:
+      num_runs:
+        description: Corridas por caso
+        default: "3"
+      only:
+        description: Tipos o IDs de caso, separados por coma (vacío = todos)
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-agent-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    # Los secrets son del environment PROD, no del repo.
+    environment: PROD
+    # Unos 20 s por caso: 43 casos × 3 corridas, de a 2 en paralelo, rondan los 25 minutos.
+    timeout-minutes: 90
+    env:
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      GOOGLE_GENAI_USE_VERTEXAI: "FALSE"
+      PINECONE_API_KEY: ${{ secrets.PINECONE_API_KEY }}
+      Model: gemini-3.5-flash-lite
+      Model_Fallback: gemini-3.5-flash-lite
+      Model_Guardrail: gemini-3.1-flash-lite
+      Model_Guardrail_Fallback: gemini-3.5-flash-lite
+      VITAE_VECTORSTORE: pinecone
+      VITAE_EMBEDDING_MODEL: gemini-embedding-001
+      VITAE_EMBEDDING_DIM: "768"
+      PINECONE_INDEX: vitae
+      # Uno por corrida: el PR se evalúa con su base, sin tocar la del agente (cv).
+      PINECONE_NAMESPACE: ci-agent-${{ github.run_id }}-${{ github.run_attempt }}
+      NUM_RUNS: ${{ inputs.num_runs || '3' }}
+      ONLY: ${{ inputs.only || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+
+      - name: Ingesta en el namespace temporal
+        run: python -m ingest --namespace "$PINECONE_NAMESPACE"
+
+      # Pinecone serverless tarda unos segundos en hacer consultables los vectores nuevos.
+      - run: sleep 15
+
+      - name: Eval del agente
+        run: |
+          args=(--num-runs "$NUM_RUNS" --parallelism 2 --output agent-results.json)
+          if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
+          python -m evals.agent "${args[@]}"
+
+      - name: Borrar el namespace temporal
+        if: always()
+        run: python -m ingest --namespace "$PINECONE_NAMESPACE" --delete-all
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent-results
+          path: agent-results.json
+          if-no-files-found: ignore

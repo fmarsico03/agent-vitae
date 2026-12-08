@@ -2,7 +2,7 @@
 
 **Vitae** es un agente que funciona como punto de entrada a mi CV: responde sobre mi perfil, experiencia y formación a partir de una base de conocimiento curada. Está construido con Google ADK, se expone por el protocolo A2A y corre en Cloud Run. Es un proyecto personal de portfolio.
 
-**Estado: MVP local.** El agente responde sobre el CV: un solo agente con guardrails de entrada y salida, recuperación de fragmentos desde Pinecone, modelo de respaldo, mensaje de "no disponible" con link al CV y exposición por A2A. La base de conocimiento y su ingesta están en `ingest/`. Tiene eval de recuperación en el CI; faltan los evals del agente, el deploy y las trazas. Cómo correrlo: ver [`agent/README.md`](agent/README.md).
+**Estado: MVP local.** El agente responde sobre el CV: un solo agente con guardrails de entrada y salida, recuperación de fragmentos desde Pinecone, modelo de respaldo, mensaje de "no disponible" con link al CV y exposición por A2A. La base de conocimiento y su ingesta están en `ingest/`. Tiene evals de recuperación y del agente en el CI; faltan el deploy y las trazas. Cómo correrlo: ver [`agent/README.md`](agent/README.md).
 
 ## Arquitectura en una línea
 
