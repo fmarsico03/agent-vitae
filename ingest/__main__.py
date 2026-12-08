@@ -39,9 +39,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.delete_all:
         store = get_store(args.store)
         count = len(store.list_ids())
+        if not count:
+            # Si la ingesta falló antes de cargar, el namespace no existe y Pinecone da 404.
+            print(f"Namespace {args.namespace!r} vacío o inexistente: nada que borrar.")
+            return 0
         if hasattr(store, "drop"):
             store.drop()
-        elif count:
+        else:
             store.delete(sorted(store.list_ids()))
         print(f"Namespace {args.namespace!r} borrado ({count} fragmentos).")
         return 0
