@@ -57,3 +57,10 @@ def test_litellm_config_asks_low_reasoning():
 
 def test_groq_name_resolves_to_litellm():
     assert isinstance(LLMRegistry.new_llm("groq/openai/gpt-oss-20b"), LiteLlm)
+
+
+def test_text_is_framed(monkeypatch):
+    _, fake = verdict_with(monkeypatch, [types.Part(text="ALLOW")])
+    sent = fake.request.contents[0].parts[0].text
+    assert "<<<\nhola\n>>>" in sent
+    assert sent.endswith("Veredicto (ALLOW o BLOCK):")

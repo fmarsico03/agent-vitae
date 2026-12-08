@@ -4,6 +4,9 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
+# ADK carga LiteLLM recién en la primera llamada (~3 s): se carga al arrancar para
+# que esa llamada no supere VITAE_GUARDRAIL_TIMEOUT_S.
+import litellm  # noqa: F401
 
 from google.adk.models.base_llm import BaseLlm
 from google.adk.models.lite_llm import LiteLlm
@@ -41,6 +44,13 @@ def _verdict_config(llm: BaseLlm, instruction: str) -> types.GenerateContentConf
     )
 
 
+def _framed(text: str) -> str:
+    """Delimita el texto a evaluar y cierra pidiendo la palabra. Sin el cierre,
+    gpt-oss a veces solo razona ante mensajes cortos ("Hola") y no responde nada.
+    """
+    return f"Texto a evaluar:\n<<<\n{text}\n>>>\nVeredicto (ALLOW o BLOCK):"
+
+
 def _answer_text(content: types.Content | None) -> str:
     """Texto de la respuesta, sin las partes de razonamiento (`thought`)."""
     if not content:
@@ -57,7 +67,7 @@ async def _verdict(model_name: str, instruction: str, text: str) -> bool | None:
         return None
     request = LlmRequest(
         model=model_name,
-        contents=[types.Content(role="user", parts=[types.Part(text=text)])],
+        contents=[types.Content(role="user", parts=[types.Part(text=_framed(text))])],
         config=_verdict_config(llm, instruction),
     )
     async def call():
