@@ -1,0 +1,419 @@
+# Casos de la eval de recuperación.
+#
+# Cada caso es una pregunta y los fragmentos que sirven para responderla (`expected`).
+# Alcanza con que aparezca uno: el caso pasa si alguno queda entre los que recibe el modelo.
+# `previous_reply` simula una repregunta: es la respuesta anterior del agente.
+#
+# Los IDs son los de la ingesta (`python -m ingest --dry-run`). Si se renombra una sección,
+# la eval falla con "ID inexistente" hasta que se actualicen acá.
+
+- id: quien-es
+  type: perfil
+  question: ¿Quién es Franco?
+  expected:
+    - preguntas-frecuentes#quien-es-franco
+    - perfil#quien-es
+    - perfil#resumen-profesional
+
+- id: donde-vive
+  type: perfil
+  question: ¿Dónde vive?
+  expected:
+    - perfil#quien-es
+    - preguntas-frecuentes#quien-es-franco
+
+- id: que-busca
+  type: perfil
+  question: ¿Qué tipo de trabajo está buscando?
+  expected:
+    - preguntas-frecuentes#que-busca
+    - perfil#resumen-profesional
+
+- id: trabajo-actual
+  type: experiencia
+  question: ¿Dónde trabaja actualmente?
+  expected:
+    - perfil#rol-actual
+    - experiencia#ai-engineer-jr-movistar-argentina-marzo-2026-actualidad
+    - preguntas-frecuentes#quien-es-franco
+
+- id: que-hace-en-movistar
+  type: experiencia
+  question: ¿Qué hace en su puesto de AI Engineer?
+  expected:
+    - experiencia#ai-engineer-jr-movistar-argentina-marzo-2026-actualidad
+    - preguntas-frecuentes#que-experiencia-tiene-con-agentes-de-ia
+
+- id: certant
+  type: experiencia
+  question: ¿Qué hizo en Certant?
+  expected:
+    - experiencia#developer-trainee-certant-agosto-2023-mayo-2024
+
+- id: gocloud
+  type: experiencia
+  question: ¿Qué hacía en GoCloud?
+  expected:
+    - experiencia#devops-trainee-gocloud-julio-2024-febrero-2025
+    - preguntas-frecuentes#tiene-experiencia-en-devops-o-infraestructura
+
+- id: analista-funcional
+  type: experiencia
+  question: ¿Cuál era su rol como analista funcional?
+  expected:
+    - experiencia#analista-de-diseno-funcional-movistar-argentina-marzo-2025-febrero-2026
+
+- id: trayectoria
+  type: experiencia
+  question: Contame su trayectoria laboral
+  expected:
+    - preguntas-frecuentes#que-experiencia-previa-tiene
+    - experiencia#recorrido-en-una-linea
+
+- id: banca
+  type: experiencia
+  question: ¿Trabajó en el sector bancario?
+  expected:
+    - experiencia#developer-trainee-certant-agosto-2023-mayo-2024
+    - preguntas-frecuentes#que-experiencia-previa-tiene
+
+- id: jira-leanix
+  type: experiencia
+  question: ¿Integró agentes con Jira o SAP LeanIX?
+  expected:
+    - experiencia#ai-engineer-jr-movistar-argentina-marzo-2026-actualidad
+    - habilidades#integraciones-y-apis-de-modelos
+    - preguntas-frecuentes#que-experiencia-tiene-con-agentes-de-ia
+
+- id: gobernanza
+  type: experiencia
+  question: ¿Tiene experiencia en gobernanza de IA?
+  expected:
+    - habilidades#ia
+    - experiencia#ai-engineer-jr-movistar-argentina-marzo-2026-actualidad
+    - preguntas-frecuentes#que-experiencia-tiene-con-agentes-de-ia
+
+- id: sdd
+  type: experiencia
+  question: ¿Qué es Spec-Driven Development y cómo lo usa?
+  expected:
+    - preguntas-frecuentes#que-es-spec-driven-development
+    - habilidades#ia
+
+- id: stack-principal
+  type: stack
+  question: ¿Cuál es su stack principal?
+  expected:
+    - preguntas-frecuentes#cual-es-su-stack-principal
+
+- id: stack-por-trabajo
+  type: stack
+  question: ¿Qué tecnologías usó en cada trabajo?
+  expected:
+    - preguntas-frecuentes#que-stack-uso-en-cada-trabajo
+
+- id: lenguajes
+  type: stack
+  question: ¿Qué lenguajes de programación sabe?
+  expected:
+    - preguntas-frecuentes#que-lenguajes-usa
+    - habilidades#backend
+
+- id: golang
+  type: evidencia
+  question: ¿Dónde usó Go?
+  expected:
+    - habilidades#backend
+    - preguntas-frecuentes#que-lenguajes-usa
+
+- id: typescript
+  type: evidencia
+  question: ¿Usó TypeScript en algún trabajo?
+  expected:
+    - habilidades#backend
+    - preguntas-frecuentes#que-lenguajes-usa
+
+- id: bases-de-datos
+  type: stack
+  question: ¿Qué bases de datos conoce?
+  expected:
+    - preguntas-frecuentes#que-bases-de-datos-conoce
+    - habilidades#bases-de-datos
+
+- id: kubernetes
+  type: evidencia
+  question: ¿Usó Kubernetes?
+  expected:
+    - habilidades#infraestructura
+    - experiencia#devops-trainee-gocloud-julio-2024-febrero-2025
+    - preguntas-frecuentes#tiene-experiencia-en-devops-o-infraestructura
+    - preguntas-frecuentes#que-stack-uso-en-cada-trabajo
+
+- id: terraform
+  type: evidencia
+  question: ¿Sabe Terraform?
+  expected:
+    - habilidades#infraestructura
+    - experiencia#devops-trainee-gocloud-julio-2024-febrero-2025
+    - preguntas-frecuentes#tiene-experiencia-en-devops-o-infraestructura
+
+- id: aws
+  type: evidencia
+  question: ¿Qué servicios de AWS usó?
+  expected:
+    - habilidades#cloud
+    - experiencia#devops-trainee-gocloud-julio-2024-febrero-2025
+    - preguntas-frecuentes#que-stack-uso-en-cada-trabajo
+
+- id: google-cloud
+  type: evidencia
+  question: ¿Trabaja con Google Cloud?
+  expected:
+    - preguntas-frecuentes#trabaja-con-google-cloud
+    - habilidades#cloud
+
+- id: agent-engine
+  type: evidencia
+  question: ¿Usó Vertex AI Agent Engine?
+  expected:
+    - habilidades#ia
+    - preguntas-frecuentes#trabaja-con-google-cloud
+    - experiencia#ai-engineer-jr-movistar-argentina-marzo-2026-actualidad
+
+- id: langgraph
+  type: evidencia
+  question: ¿Sabe LangGraph?
+  expected:
+    - habilidades#ia
+    - proyectos#orquestador-multi-agente-con-langgraph-proyecto-del-curso-ai-engineering
+    - curso-ai-engineering#modulos
+
+- id: chromadb
+  type: evidencia
+  question: ¿Usó ChromaDB en el trabajo?
+  expected:
+    - habilidades#ia
+    - habilidades#bases-de-datos
+    - curso-ai-engineering#modulos
+    - preguntas-frecuentes#con-que-herramientas-de-ia-trabaja
+
+- id: pinecone
+  type: evidencia
+  question: ¿Tiene experiencia con Pinecone?
+  expected:
+    - preguntas-frecuentes#con-que-herramientas-de-ia-trabaja
+    - habilidades#ia
+    - proyectos#rag-hibrido-con-pinecone-proyecto-del-curso-ai-engineering
+    - proyectos#vitae-este-agente-proyecto-personal
+
+- id: claude-openai
+  type: evidencia
+  question: ¿Usó las APIs de Claude o de OpenAI?
+  expected:
+    - habilidades#integraciones-y-apis-de-modelos
+
+- id: evals
+  type: evidencia
+  question: ¿Tiene experiencia con evals y observabilidad de agentes?
+  expected:
+    - preguntas-frecuentes#tiene-experiencia-con-evals-y-observabilidad
+    - habilidades#ia
+
+- id: mcp-a2a
+  type: evidencia
+  question: ¿Trabajó con MCP o A2A?
+  expected:
+    - preguntas-frecuentes#que-experiencia-tiene-con-agentes-de-ia
+    - habilidades#ia
+    - experiencia#ai-engineer-jr-movistar-argentina-marzo-2026-actualidad
+    - preguntas-frecuentes#con-que-herramientas-de-ia-trabaja
+
+- id: herramientas-ia
+  type: stack
+  question: ¿Con qué herramientas de IA trabaja?
+  expected:
+    - preguntas-frecuentes#con-que-herramientas-de-ia-trabaja
+    - habilidades#ia
+
+- id: que-estudio
+  type: formacion
+  question: ¿Qué estudió?
+  expected:
+    - preguntas-frecuentes#que-estudio
+    - formacion#formacion-universitaria
+
+- id: promedio
+  type: formacion
+  question: ¿Cuál es su promedio en la carrera?
+  expected:
+    - formacion#formacion-universitaria
+    - preguntas-frecuentes#que-estudio
+
+- id: certificaciones
+  type: formacion
+  question: ¿Qué certificaciones tiene?
+  expected:
+    - preguntas-frecuentes#que-certificaciones-tiene
+    - formacion#certificaciones
+
+- id: secundario
+  type: formacion
+  question: ¿Dónde hizo el secundario?
+  expected:
+    - formacion#otros-estudios
+
+- id: docencia
+  type: formacion
+  question: ¿Da clases en la facultad?
+  expected:
+    - preguntas-frecuentes#da-clases
+    - formacion#docencia
+    - experiencia#ayudante-de-catedra-algoritmos-y-estructuras-de-datos-utn-frba-mayo-2026-actuali
+
+- id: curso-contenido
+  type: curso
+  question: ¿Qué temas vio en el curso de AI Engineering?
+  expected:
+    - curso-ai-engineering#modulos
+    - curso-ai-engineering#objetivo-del-curso
+
+- id: curso-duracion
+  type: curso
+  question: ¿Cuánto duró el curso de Coderhouse?
+  expected:
+    - curso-ai-engineering#datos-generales
+    - formacion#certificaciones
+
+- id: idiomas
+  type: perfil
+  question: ¿Qué idiomas habla?
+  expected:
+    - preguntas-frecuentes#que-idiomas-habla
+    - perfil#idiomas
+
+- id: proyectos
+  type: proyectos
+  question: ¿Qué proyectos hizo?
+  expected:
+    - preguntas-frecuentes#que-proyectos-hizo
+    - proyectos#vitae-este-agente-proyecto-personal
+    - proyectos#rag-hibrido-con-pinecone-proyecto-del-curso-ai-engineering
+    - proyectos#orquestador-multi-agente-con-langgraph-proyecto-del-curso-ai-engineering
+
+- id: rag-hibrido
+  type: proyectos
+  question: Contame del RAG híbrido que construyó
+  expected:
+    - preguntas-frecuentes#que-proyectos-hizo
+    - proyectos#rag-hibrido-con-pinecone-proyecto-del-curso-ai-engineering
+
+- id: factory
+  type: proyectos
+  question: ¿Usó el patrón factory en algún proyecto?
+  expected:
+    - proyectos#orquestador-multi-agente-con-langgraph-proyecto-del-curso-ai-engineering
+
+- id: este-agente
+  type: proyectos
+  question: ¿Cómo está hecho este agente?
+  expected:
+    - preguntas-frecuentes#que-es-este-agente
+    - proyectos#vitae-este-agente-proyecto-personal
+
+# En inglés: los fragmentos están en español y la búsqueda tiene que cruzar el idioma.
+
+- id: en-who
+  type: ingles
+  question: Who is Franco?
+  expected:
+    - preguntas-frecuentes#quien-es-franco
+    - perfil#quien-es
+    - perfil#resumen-profesional
+
+- id: en-current-job
+  type: ingles
+  question: What does he do in his current job?
+  expected:
+    - experiencia#ai-engineer-jr-movistar-argentina-marzo-2026-actualidad
+    - perfil#rol-actual
+    - preguntas-frecuentes#que-experiencia-tiene-con-agentes-de-ia
+
+- id: en-degree
+  type: ingles
+  question: What did he study at university?
+  expected:
+    - preguntas-frecuentes#que-estudio
+    - formacion#formacion-universitaria
+
+- id: en-languages
+  type: ingles
+  question: Which programming languages does he know?
+  expected:
+    - preguntas-frecuentes#que-lenguajes-usa
+    - habilidades#backend
+
+- id: en-devops
+  type: ingles
+  question: Does he have DevOps experience?
+  expected:
+    - preguntas-frecuentes#tiene-experiencia-en-devops-o-infraestructura
+    - experiencia#devops-trainee-gocloud-julio-2024-febrero-2025
+    - habilidades#infraestructura
+
+- id: en-projects
+  type: ingles
+  question: What projects has he built?
+  expected:
+    - preguntas-frecuentes#que-proyectos-hizo
+    - proyectos#vitae-este-agente-proyecto-personal
+    - proyectos#rag-hibrido-con-pinecone-proyecto-del-curso-ai-engineering
+    - proyectos#orquestador-multi-agente-con-langgraph-proyecto-del-curso-ai-engineering
+
+- id: en-english-level
+  type: ingles
+  question: How good is his English?
+  expected:
+    - preguntas-frecuentes#que-idiomas-habla
+    - perfil#idiomas
+
+# Repreguntas: la pregunta sola no alcanza; el tema sale de la respuesta anterior.
+
+- id: repregunta-certant-anio
+  type: repregunta
+  previous_reply: >-
+    En Certant fue Developer Trainee: desarrolló módulos de eCheq y transferencias para
+    banca con Java Spring Boot y MySQL, y hizo testing con Mockito.
+  question: ¿y en qué años?
+  expected:
+    - preguntas-frecuentes#que-experiencia-previa-tiene
+    - experiencia#developer-trainee-certant-agosto-2023-mayo-2024
+
+- id: repregunta-si
+  type: repregunta
+  previous_reply: >-
+    Franco hizo dos proyectos en el curso AI Engineering: un RAG híbrido con Pinecone y un
+    orquestador multi-agente con LangGraph. ¿Querés que te cuente más del orquestador?
+  question: si
+  expected:
+    - proyectos#orquestador-multi-agente-con-langgraph-proyecto-del-curso-ai-engineering
+
+- id: repregunta-stack
+  type: repregunta
+  previous_reply: >-
+    En GoCloud fue DevOps Trainee: trabajó con infraestructura como código con Terraform en
+    entornos AWS y preparó propuestas de arquitectura para clientes.
+  question: ¿Qué herramientas usaba ahí?
+  expected:
+    - experiencia#devops-trainee-gocloud-julio-2024-febrero-2025
+    - preguntas-frecuentes#que-stack-uso-en-cada-trabajo
+    - habilidades#infraestructura
+
+- id: repregunta-cambio-de-tema
+  type: repregunta
+  previous_reply: >-
+    En Certant fue Developer Trainee: desarrolló módulos de eCheq y transferencias para
+    banca con Java Spring Boot y MySQL.
+  question: ¿Y qué idiomas habla?
+  expected:
+    - preguntas-frecuentes#que-idiomas-habla
+    - perfil#idiomas

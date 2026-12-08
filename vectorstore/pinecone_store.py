@@ -76,3 +76,7 @@ class PineconeStore:
     def delete(self, ids: list[str]) -> None:
         for start in range(0, len(ids), _DELETE_BATCH):
             self._index.delete(ids=ids[start : start + _DELETE_BATCH], namespace=self.namespace)
+
+    def drop(self) -> None:
+        """Borra el namespace entero (no solo sus fragmentos): no ocupa lugar en el límite del plan."""
+        self._index.delete_namespace(name=self.namespace)
