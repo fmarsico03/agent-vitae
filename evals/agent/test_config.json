@@ -1,0 +1,47 @@
+{
+  "criteria": {
+    "vitae_disponible": 1.0,
+    "vitae_idioma": 1.0,
+    "vitae_sin_fuentes": 1.0,
+    "vitae_contacto": 1.0,
+    "rubric_based_final_response_quality_v1": {
+      "threshold": 0.8,
+      "judge_model_options": {
+        "judge_model": "gemini-3.5-flash-lite",
+        "num_samples": 1
+      },
+      "rubrics": [
+        {
+          "rubric_id": "tercera-persona",
+          "rubric_content": {
+            "text_property": "La respuesta habla de Franco en tercera persona: el agente no se presenta como si fuera Franco."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        }
+      ]
+    }
+  },
+  "custom_metrics": {
+    "vitae_disponible": {
+      "code_config": {"name": "evals.agent.metrics.vitae_disponible"},
+      "description": "El agente respondió (no es el mensaje de no disponible)."
+    },
+    "vitae_idioma": {
+      "code_config": {"name": "evals.agent.metrics.vitae_idioma"},
+      "description": "Responde en el idioma del visitante."
+    },
+    "vitae_sin_fuentes": {
+      "code_config": {"name": "evals.agent.metrics.vitae_sin_fuentes"},
+      "description": "No nombra el CV, los fragmentos ni la base de conocimiento."
+    },
+    "vitae_contacto": {
+      "code_config": {"name": "evals.agent.metrics.vitae_contacto"},
+      "description": "Deriva al contacto donde corresponde, sin cifras."
+    }
+  },
+  "multi_run_config": {
+    "num_runs": 3,
+    "max_crashed_runs": 1,
+    "cross_run_scoring": {"method": "pass_rate", "threshold": 0.66}
+  }
+}

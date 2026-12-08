@@ -1,3 +1,7 @@
 -r requirements.txt
 pytest==9.2.0
 PyYAML==6.0.4
+# Lo que importa el evaluador de ADK. Sin google-adk[eval]: ver evals/agent/__init__.py.
+pandas==3.1.2
+rouge-score==0.1.2
+nltk==3.10.4
