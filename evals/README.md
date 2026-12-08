@@ -43,7 +43,7 @@ Se trabaja con PR a `main`: los evals avisan antes de mergear.
 | `eval-retrieval` | PR que tocan `ingest/`, `vectorstore/`, `agent/prehooks/retrieve.py`, `evals/retrieval/` o las dependencias; también a mano | Carga la base del PR en un namespace temporal de Pinecone (`ci-<run>-<intento>`), corre la eval, publica el resumen en el job y borra el namespace. |
 | `ingest` | Push a `main` que toca `ingest/` o `vectorstore/`; también a mano | Recarga la base del agente (namespace `cv`). |
 
-**Secrets del repo:** `GOOGLE_API_KEY`, de un proyecto de Google separado del agente, con su propia cuota gratuita; y `PINECONE_API_KEY`.
+**Secrets del environment `PROD`** (los jobs que los usan declaran `environment: PROD`): `GOOGLE_API_KEY`, de un proyecto de Google separado del agente, con su propia cuota gratuita; y `PINECONE_API_KEY`.
 
 ## Reglas
 

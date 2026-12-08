@@ -21,6 +21,8 @@ concurrency:
 jobs:
   ingest:
     runs-on: ubuntu-latest
+    # Los secrets son del environment PROD, no del repo.
+    environment: PROD
     timeout-minutes: 10
     env:
       GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
