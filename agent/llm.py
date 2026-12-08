@@ -4,7 +4,12 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
+# ADK carga LiteLLM recién en la primera llamada (~3 s): se carga al arrancar para
+# que esa llamada no supere VITAE_GUARDRAIL_TIMEOUT_S.
+import litellm  # noqa: F401
 
+from google.adk.models.base_llm import BaseLlm
+from google.adk.models.lite_llm import LiteLlm
 from google.adk.models.llm_request import LlmRequest
 from google.adk.models.registry import LLMRegistry
 from google.genai import types
@@ -20,20 +25,54 @@ guardrail_timeout_s = float(os.getenv("VITAE_GUARDRAIL_TIMEOUT_S") or "4")
 logger = logging.getLogger(__name__)
 
 
-async def _verdict(model_name: str, instruction: str, text: str) -> bool | None:
-    """Veredicto de un modelo: True si deja pasar, False si bloquea, None si falló."""
-    request = LlmRequest(
-        model=model_name,
-        contents=[types.Content(role="user", parts=[types.Part(text=text)])],
-        config=types.GenerateContentConfig(
+def _verdict_config(llm: BaseLlm, instruction: str) -> types.GenerateContentConfig:
+    """Config del pedido de veredicto. Los modelos vía LiteLLM (p. ej. `groq/...`)
+    pueden ser de razonamiento: se les pide razonar poco y se les deja margen de
+    salida, porque el razonamiento consume tokens de salida antes de la palabra.
+    """
+    if isinstance(llm, LiteLlm):
+        return types.GenerateContentConfig(
             system_instruction=instruction,
             temperature=0,
-            max_output_tokens=16,
-        ),
+            max_output_tokens=512,
+            thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW),
+        )
+    return types.GenerateContentConfig(
+        system_instruction=instruction,
+        temperature=0,
+        max_output_tokens=16,
+    )
+
+
+def _framed(text: str) -> str:
+    """Delimita el texto a evaluar y cierra pidiendo la palabra. Sin el cierre,
+    gpt-oss a veces solo razona ante mensajes cortos ("Hola") y no responde nada.
+    """
+    return f"Texto a evaluar:\n<<<\n{text}\n>>>\nVeredicto (ALLOW o BLOCK):"
+
+
+def _answer_text(content: types.Content | None) -> str:
+    """Texto de la respuesta, sin las partes de razonamiento (`thought`)."""
+    if not content:
+        return ""
+    return "".join(p.text or "" for p in content.parts or [] if not p.thought)
+
+
+async def _verdict(model_name: str, instruction: str, text: str) -> bool | None:
+    """Veredicto de un modelo: True si deja pasar, False si bloquea, None si falló."""
+    try:
+        llm = LLMRegistry.new_llm(model_name)
+    except Exception:
+        logger.warning("Guardrail %s no se pudo crear.", model_name, exc_info=True)
+        return None
+    request = LlmRequest(
+        model=model_name,
+        contents=[types.Content(role="user", parts=[types.Part(text=_framed(text))])],
+        config=_verdict_config(llm, instruction),
     )
     async def call():
         response = None
-        async for response in LLMRegistry.new_llm(model_name).generate_content_async(
+        async for response in llm.generate_content_async(
             request, stream=False
         ):
             pass
@@ -47,10 +86,12 @@ async def _verdict(model_name: str, instruction: str, text: str) -> bool | None:
     except Exception:
         logger.warning("Guardrail %s falló.", model_name, exc_info=True)
         return None
-    if response is None or response.error_code or not response.content:
+    if response is None or response.error_code:
         return None
-
-    verdict = "".join(p.text or "" for p in response.content.parts or []).strip().upper()
+    verdict = _answer_text(response.content).strip().upper()
+    if not verdict:
+        logger.warning("Guardrail %s respondió sin veredicto.", model_name)
+        return None
     return not verdict.startswith("BLOCK")
 
 

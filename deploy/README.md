@@ -15,7 +15,7 @@ Empaquetado y despliegue de Vitae en Cloud Run. Sin lógica: solo arma la imagen
 
 ## Configuración en Cloud Run
 
-- **Secretos** (Secret Manager): `GOOGLE_API_KEY` y la clave de Pinecone.
+- **Secretos** (Secret Manager): `GOOGLE_API_KEY`, la clave de Pinecone y `GROQ_API_KEY` si algún modelo es `groq/...` (por defecto, el guardrail).
 - **Variables:** los modelos, `VITAE_A2A_HOST` con el host público y `VITAE_A2A_PROTOCOL=https`.
 - **CV:** `agent/static/cv.pdf` no está en git. Hay que incluirlo al construir la imagen (bajarlo de un bucket o construirla localmente) o definir `VITAE_CV_URL` con un link externo.
 - El proyecto de GCP es distinto del de la API key de Gemini.
