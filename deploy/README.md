@@ -19,9 +19,8 @@ Pendiente: `collector.yaml` y el sidecar de OpenTelemetry (Cloud Trace, Arize, L
 deploy/deploy.sh
 ```
 
-Desde una máquina con `agent/static/cv.pdf` (no está en git) y `gcloud` autenticado. Despliega en el proyecto
-`porfolio-516623`, región `us-east1`, servicio `vitae`; se cambian con `PROJECT`, `REGION` y `SERVICE`.
-Al terminar muestra la URL de la agent card y del CV.
+Con `gcloud` autenticado. Despliega en el proyecto `porfolio-516623`, región `us-east1`, servicio `vitae`;
+se cambian con `PROJECT`, `REGION` y `SERVICE`. Al terminar le da `run.invoker` al front y muestra la URL.
 
 ## Configuración en Cloud Run
 
@@ -30,7 +29,11 @@ Al terminar muestra la URL de la agent card y del CV.
 - **Variables:** los modelos y la configuración de Pinecone, en `deploy.sh`. `VITAE_A2A_HOST` es la URL fija de
   Cloud Run (`<servicio>-<número de proyecto>.<región>.run.app`) y `VITAE_A2A_PROTOCOL=https`; la agent card
   anuncia el puerto 443.
-- **Público** (`--allow-unauthenticated`), con `--max-instances 2` para acotar costo y cuota.
+- **Privado** (`--no-allow-unauthenticated`): solo lo invoca el front (`frontend-agent-vitae`), con la cuenta de
+  servicio `vitae-front@porfolio-516623.iam.gserviceaccount.com` y `roles/run.invoker` sobre el servicio. El front
+  manda un ID token de Google con audiencia igual a la URL del agente. `--max-instances 2` acota costo y cuota.
+- **CV:** como el agente es privado, `VITAE_CV_URL` apunta al `/cv.pdf` del front
+  (`<FRONT_SERVICE>-<número de proyecto>.<región>.run.app`, `FRONT_SERVICE=vitae-front` por defecto).
 - **Sesiones en memoria:** si la instancia se apaga o hay más de una, se pierde el contexto de la conversación.
 - El proyecto de GCP es distinto del de la API key de Gemini.
 
