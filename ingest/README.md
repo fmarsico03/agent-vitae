@@ -1,8 +1,8 @@
 # ingest
 
-Proceso **offline** que toma la base de conocimiento curada, la separa en fragmentos y la carga en la base vectorial. No corre dentro del agente: se ejecuta a mano cuando cambia la base.
+Proceso **offline** que toma la base de conocimiento curada, la separa en fragmentos y la carga en la base vectorial. No corre dentro del agente: al mergear a `main` un cambio en `ingest/` o `vectorstore/`, el workflow `ingest` recarga la base del agente. También se puede correr a mano.
 
-**Estado:** funciona con mock y con Pinecone (39 fragmentos cargados en el índice `vitae`, namespace `cv`).
+**Estado:** funciona con mock y con Pinecone (45 fragmentos cargados en el índice `vitae`, namespace `cv`).
 
 ## Cómo correrlo
 
@@ -12,9 +12,11 @@ Desde la raíz del repo. Lee las variables de `agent/.env`.
 python -m ingest --dry-run           # muestra los fragmentos, sin llamar a nada
 python -m ingest --store mock        # corre todo el flujo en memoria
 python -m ingest --store pinecone    # carga en Pinecone (crea el índice si no existe)
+python -m ingest --namespace ci-1    # carga en otro namespace (pisa PINECONE_NAMESPACE)
+python -m ingest --namespace ci-1 --delete-all   # borra ese namespace entero
 ```
 
-Sin `--store`, usa `VITAE_VECTORSTORE` (mock por defecto).
+Sin `--store`, usa `VITAE_VECTORSTORE` (mock por defecto). `--delete-all` exige `--namespace` explícito, para no borrar por error el del agente.
 
 ## Base de conocimiento
 
@@ -60,7 +62,7 @@ Contenido.
 
 ## Pendiente del spike
 
-- Validar la fragmentación con el set de recuperación de `evals` (por ejemplo, si `habilidades` rinde mejor con un fragmento por fila).
+- Probar si `habilidades` rinde mejor con un fragmento por fila, medido con la eval de recuperación (`evals/retrieval/`).
 
 ## Depende de
 

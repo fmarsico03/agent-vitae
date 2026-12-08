@@ -3,10 +3,12 @@
     python -m ingest --dry-run           muestra los fragmentos, sin llamar a nada
     python -m ingest                     carga en la base de VITAE_VECTORSTORE (mock por defecto)
     python -m ingest --store pinecone    carga en Pinecone
+    python -m ingest --delete-all        borra el namespace (lo usa el CI para el temporal)
 
 Idempotente: reemplaza los fragmentos existentes y borra los que ya no están en el markdown.
 """
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -23,9 +25,27 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="solo muestra los fragmentos")
     parser.add_argument("--store", choices=["mock", "pinecone"], help="pisa VITAE_VECTORSTORE")
     parser.add_argument("--dir", type=Path, default=KNOWLEDGE_DIR, help="carpeta de los .md")
+    parser.add_argument("--namespace", help="pisa PINECONE_NAMESPACE")
+    parser.add_argument("--delete-all", action="store_true", help="borra todos los fragmentos y no carga nada")
     args = parser.parse_args(argv)
+    if args.delete_all and not args.namespace:
+        # Sin esto, un --delete-all suelto vaciaría el namespace del agente.
+        parser.error("--delete-all necesita --namespace explícito")
 
     load_dotenv(ENV_FILE)
+    if args.namespace:
+        os.environ["PINECONE_NAMESPACE"] = args.namespace
+
+    if args.delete_all:
+        store = get_store(args.store)
+        count = len(store.list_ids())
+        if hasattr(store, "drop"):
+            store.drop()
+        elif count:
+            store.delete(sorted(store.list_ids()))
+        print(f"Namespace {args.namespace!r} borrado ({count} fragmentos).")
+        return 0
+
     fragments = chunk_dir(args.dir)
 
     if args.dry_run:
