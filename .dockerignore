@@ -1,0 +1,21 @@
+# Para `docker build` local. Mantener en línea con .gcloudignore.
+.git
+.github
+**/.env
+**/.env.*
+**/*.key
+**/*.pem
+**/*credentials*.json
+**/*service-account*.json
+venv
+.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.adk
+evals
+tests
+ingest
+deploy
+requirements-dev.txt
+**/README.md
