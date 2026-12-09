@@ -1,6 +1,7 @@
 """Embeddings: Gemini (real) y por hash (mock, sin red)."""
 import hashlib
 import math
+import os
 import re
 
 from vectorstore.base import Task
@@ -18,7 +19,16 @@ class GeminiEmbedder:
 
         self.model = model
         self.dimension = dimension
-        self._client = genai.Client()
+        if os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "").upper() == "TRUE":
+            # Los modelos de embeddings de Vertex se publican por región, a diferencia
+            # de los Gemini de chat usados acá, que solo están en "global" (GOOGLE_CLOUD_LOCATION).
+            self._client = genai.Client(
+                vertexai=True,
+                project=os.environ["GOOGLE_CLOUD_PROJECT"],
+                location=os.getenv("VITAE_EMBEDDING_LOCATION", "us-east1"),
+            )
+        else:
+            self._client = genai.Client()
 
     def embed(self, texts: list[str], task: Task) -> list[list[float]]:
         from google.genai import types
