@@ -32,7 +32,9 @@ ENV_VARS=(
   # Vertex AI con el service account del servicio (ADC): sin API key de por medio.
   "GOOGLE_GENAI_USE_VERTEXAI=TRUE"
   "GOOGLE_CLOUD_PROJECT=${PROJECT}"
-  "GOOGLE_CLOUD_LOCATION=${REGION}"
+  # "global", no la región de Cloud Run: ahí es donde Vertex publica los modelos
+  # Gemini usados (verificado con publishers/google/models/<id>:generateContent).
+  "GOOGLE_CLOUD_LOCATION=global"
   "Model=gemini-4-hydrogen"
   "Model_Fallback=gemini-3.5-flash-lite"
   "VITAE_MODEL_TIMEOUT_S=15"
