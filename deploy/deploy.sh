@@ -5,6 +5,12 @@
 #   deploy/deploy.sh
 #
 # Variables opcionales: PROJECT, REGION, SERVICE, FRONT_SERVICE, CV_URL.
+#
+# Antes de desplegar: el service account necesita roles/aiplatform.user en $PROJECT
+# (habla con Gemini vía Vertex AI, sin API key) — se otorga una sola vez:
+#   gcloud projects add-iam-policy-binding "$PROJECT" \
+#     --member "serviceAccount:agent-vitae@${PROJECT}.iam.gserviceaccount.com" \
+#     --role roles/aiplatform.user
 set -euo pipefail
 
 PROJECT="${PROJECT:-porfolio-516623}"
@@ -23,12 +29,16 @@ HOST="${SERVICE}-${PROJECT_NUMBER}.${REGION}.run.app"
 CV_URL="${CV_URL:-https://${FRONT_SERVICE}-${PROJECT_NUMBER}.${REGION}.run.app/cv.pdf}"
 
 ENV_VARS=(
-  "GOOGLE_GENAI_USE_VERTEXAI=FALSE"
+  # Vertex AI con el service account del servicio (ADC): sin API key de por medio.
+  "GOOGLE_GENAI_USE_VERTEXAI=TRUE"
+  "GOOGLE_CLOUD_PROJECT=${PROJECT}"
+  "GOOGLE_CLOUD_LOCATION=${REGION}"
   "Model=gemini-4-hydrogen"
   "Model_Fallback=gemini-3.5-flash-lite"
   "VITAE_MODEL_TIMEOUT_S=15"
-  "Model_Guardrail=groq/openai/gpt-oss-20b"
-  "Model_Guardrail_Fallback=gemini-3.5-flash-lite"
+  # Gemini (Vertex) primario del guardrail; Groq gratis queda de respaldo por redundancia de proveedor.
+  "Model_Guardrail=gemini-3.5-flash-lite"
+  "Model_Guardrail_Fallback=groq/openai/gpt-oss-20b"
   "VITAE_GUARDRAIL_TIMEOUT_S=4"
   "VITAE_A2A_HOST=${HOST}"
   "VITAE_A2A_PROTOCOL=https"
@@ -45,7 +55,6 @@ ENV_VARS=(
 )
 
 SECRETS=(
-  "GOOGLE_API_KEY=GOOGLE_API_KEY:latest"
   "GROQ_API_KEY=GROQ_API_KEY:latest"
   "PINECONE_API_KEY=PINECONE_API_KEY:latest"
 )
