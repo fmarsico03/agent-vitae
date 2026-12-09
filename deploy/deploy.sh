@@ -50,6 +50,8 @@ ENV_VARS=(
   "VITAE_RETRIEVAL_TIMEOUT_S=8"
   "VITAE_EMBEDDING_MODEL=gemini-embedding-001"
   "VITAE_EMBEDDING_DIM=768"
+  # Los embeddings de Vertex son por región (a diferencia del chat, que va a "global").
+  "VITAE_EMBEDDING_LOCATION=${REGION}"
   "PINECONE_INDEX=vitae"
   "PINECONE_NAMESPACE=cv"
   "PINECONE_CLOUD=aws"
