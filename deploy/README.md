@@ -24,18 +24,21 @@ se cambian con `PROJECT`, `REGION` y `SERVICE`. Al terminar le da `run.invoker` 
 
 ## Configuración en Cloud Run
 
-- **Cuenta de servicio:** `agent-vitae@porfolio-516623.iam.gserviceaccount.com`, con `roles/secretmanager.secretAccessor`.
-- **Secretos** (Secret Manager): `GOOGLE_API_KEY`, `PINECONE_API_KEY` y `GROQ_API_KEY` (el guardrail usa Groq).
-- **Variables:** los modelos y la configuración de Pinecone, en `deploy.sh`. `VITAE_A2A_HOST` es la URL fija de
-  Cloud Run (`<servicio>-<número de proyecto>.<región>.run.app`) y `VITAE_A2A_PROTOCOL=https`; la agent card
-  anuncia el puerto 443.
+- **Cuenta de servicio:** `agent-vitae@porfolio-516623.iam.gserviceaccount.com`, con `roles/secretmanager.secretAccessor`
+  y `roles/aiplatform.user` (habla con Gemini vía Vertex AI por ADC, sin API key).
+- **Secretos** (Secret Manager): `PINECONE_API_KEY` y `GROQ_API_KEY` (guardrail de respaldo; el primario es Gemini
+  vía Vertex). Ya no hace falta `GOOGLE_API_KEY` en prod.
+- **Variables:** los modelos y la configuración de Pinecone, en `deploy.sh`. `GOOGLE_GENAI_USE_VERTEXAI=TRUE` +
+  `GOOGLE_CLOUD_PROJECT`/`GOOGLE_CLOUD_LOCATION` apuntan a Vertex AI en el mismo proyecto que Cloud Run.
+  `VITAE_A2A_HOST` es la URL fija de Cloud Run (`<servicio>-<número de proyecto>.<región>.run.app`) y
+  `VITAE_A2A_PROTOCOL=https`; la agent card anuncia el puerto 443.
 - **Privado** (`--no-allow-unauthenticated`): solo lo invoca el front (`frontend-agent-vitae`), con la cuenta de
   servicio `vitae-front@porfolio-516623.iam.gserviceaccount.com` y `roles/run.invoker` sobre el servicio. El front
   manda un ID token de Google con audiencia igual a la URL del agente. `--max-instances 2` acota costo y cuota.
 - **CV:** como el agente es privado, `VITAE_CV_URL` apunta al `/cv.pdf` del front
   (`<FRONT_SERVICE>-<número de proyecto>.<región>.run.app`, `FRONT_SERVICE=vitae-front` por defecto).
 - **Sesiones en memoria:** si la instancia se apaga o hay más de una, se pierde el contexto de la conversación.
-- El proyecto de GCP es distinto del de la API key de Gemini.
+- El CI usa una `GOOGLE_API_KEY` de AI Studio de un proyecto de Google distinto al de prod (no se tocó).
 
 ## Reglas
 
