@@ -39,7 +39,7 @@ async def guardrail_input(
     """Antes de llamar al modelo: si el último mensaje del usuario no pasa el
     guardrail, responde con un mensaje fijo y se saltea la llamada al modelo.
     """
-    if await is_allowed(INSTRUCTION, last_user_text(llm_request)):
+    if await is_allowed(INSTRUCTION, last_user_text(llm_request), "input"):
         return None
     return LlmResponse(
         content=types.Content(role="model", parts=[types.Part(text=BLOCKED)]),

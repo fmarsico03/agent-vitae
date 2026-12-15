@@ -6,6 +6,7 @@ from google.adk.agents.callback_context import CallbackContext
 from google.adk.models.llm_request import LlmRequest
 from google.adk.models.llm_response import LlmResponse
 from google.adk.models.registry import LLMRegistry
+from google.adk.telemetry import tracer
 
 from agent.llm import model_fallback
 
@@ -45,8 +46,10 @@ async def route_model(
 
     response = None
     try:
-        async for response in fallback.generate_content_async(llm_request, stream=False):
-            pass
+        with tracer.start_as_current_span("model_fallback") as span:
+            span.set_attribute("vitae.model", model_fallback)
+            async for response in fallback.generate_content_async(llm_request, stream=False):
+                pass
     except Exception as fallback_error:
         logger.warning("Respaldo %s también falló: %r", model_fallback, fallback_error)
         return None

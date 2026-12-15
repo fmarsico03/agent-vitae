@@ -7,6 +7,7 @@ from typing import Optional
 from google.adk.agents.callback_context import CallbackContext
 from google.adk.models.llm_request import LlmRequest
 from google.adk.models.llm_response import LlmResponse
+from google.adk.telemetry import tracer
 
 from agent.posthooks.unavailable import unavailable_response
 from agent.prehooks.guardrail_input import last_user_text
@@ -112,10 +113,11 @@ async def retrieve(
     if question.strip():
         _, _, timeout_s = _settings()
         try:
-            matches = await asyncio.wait_for(
-                asyncio.to_thread(search_with_context, question, previous_model_text(llm_request)),
-                timeout_s,
-            )
+            with tracer.start_as_current_span("retrieve"):
+                matches = await asyncio.wait_for(
+                    asyncio.to_thread(search_with_context, question, previous_model_text(llm_request)),
+                    timeout_s,
+                )
         except Exception:
             logger.warning("Falló la recuperación de fragmentos.", exc_info=True)
             return unavailable_response("RetrievalError")

@@ -12,6 +12,7 @@ from google.adk.models.base_llm import BaseLlm
 from google.adk.models.lite_llm import LiteLlm
 from google.adk.models.llm_request import LlmRequest
 from google.adk.models.registry import LLMRegistry
+from google.adk.telemetry import tracer
 from google.genai import types
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
@@ -81,35 +82,45 @@ async def _verdict(model_name: str, instruction: str, text: str) -> bool | None:
             pass
         return response
 
-    try:
-        response = await asyncio.wait_for(call(), guardrail_timeout_s)
-    except TimeoutError:
-        logger.warning("Guardrail %s no respondió en %ss.", model_name, guardrail_timeout_s)
-        return None
-    except Exception:
-        logger.warning("Guardrail %s falló.", model_name, exc_info=True)
-        return None
-    if response is None or response.error_code:
-        return None
-    verdict = _answer_text(response.content).strip().upper()
-    if not verdict:
-        logger.warning("Guardrail %s respondió sin veredicto.", model_name)
-        return None
-    return not verdict.startswith("BLOCK")
+    with tracer.start_as_current_span("guardrail_verdict") as span:
+        span.set_attribute("vitae.model", model_name)
+        try:
+            response = await asyncio.wait_for(call(), guardrail_timeout_s)
+        except TimeoutError:
+            logger.warning("Guardrail %s no respondió en %ss.", model_name, guardrail_timeout_s)
+            span.set_attribute("vitae.verdict", "timeout")
+            return None
+        except Exception:
+            logger.warning("Guardrail %s falló.", model_name, exc_info=True)
+            span.set_attribute("vitae.verdict", "error")
+            return None
+        if response is None or response.error_code:
+            span.set_attribute("vitae.verdict", "error")
+            return None
+        verdict = _answer_text(response.content).strip().upper()
+        if not verdict:
+            logger.warning("Guardrail %s respondió sin veredicto.", model_name)
+            span.set_attribute("vitae.verdict", "empty")
+            return None
+        allowed = not verdict.startswith("BLOCK")
+        span.set_attribute("vitae.verdict", "allow" if allowed else "block")
+        return allowed
 
 
-async def is_allowed(instruction: str, text: str) -> bool:
+async def is_allowed(instruction: str, text: str, direction: str) -> bool:
     """Pide al modelo de guardrail un veredicto ALLOW/BLOCK sobre `text`.
     Si el modelo falla o tarda más de VITAE_GUARDRAIL_TIMEOUT_S, prueba con el de respaldo. Si no hay modelo configurado,
     no hay texto o fallan los dos, deja pasar (fail-open): un guardrail caído
-    no debe tumbar al agente.
+    no debe tumbar al agente. `direction` ("input"/"output") solo etiqueta la traza.
     """
     if not text.strip():
         return True
-    for model_name in (model_guardrail, model_guardrail_fallback):
-        if not model_name:
-            continue
-        verdict = await _verdict(model_name, instruction, text)
-        if verdict is not None:
-            return verdict
-    return True
+    with tracer.start_as_current_span("guardrail") as span:
+        span.set_attribute("vitae.guardrail.direction", direction)
+        for model_name in (model_guardrail, model_guardrail_fallback):
+            if not model_name:
+                continue
+            verdict = await _verdict(model_name, instruction, text)
+            if verdict is not None:
+                return verdict
+        return True

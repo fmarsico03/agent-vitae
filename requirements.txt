@@ -7,3 +7,8 @@ pinecone==10.3.0
 python-dotenv==1.2.4
 starlette==1.10.0
 uvicorn==0.55.0
+# Trazas: exporta a Cloud Trace (ADK ya trae opentelemetry-sdk/api transitivos)
+# y a Arize, ambos vía OTLP/HTTP. Imports perezosos en google-adk: no vienen
+# garantizados con google-adk[a2a], se listan explícitos.
+opentelemetry-exporter-otlp-proto-http==1.45.2
+opentelemetry-resourcedetector-gcp==1.11.0a0

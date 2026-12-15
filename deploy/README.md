@@ -11,8 +11,6 @@ Despliegue de Vitae en Cloud Run. Sin lógica: arma la imagen y la publica.
 | `../.dockerignore` | Lo mismo, para `docker build` local. |
 | `deploy.sh` | Construye con Cloud Build y despliega el servicio con sus variables y secretos. |
 
-Pendiente: `collector.yaml` y el sidecar de OpenTelemetry (Cloud Trace, Arize, LangSmith).
-
 ## Desplegar
 
 ```bash
@@ -24,10 +22,12 @@ se cambian con `PROJECT`, `REGION` y `SERVICE`. Al terminar le da `run.invoker` 
 
 ## Configuración en Cloud Run
 
-- **Cuenta de servicio:** `agent-vitae@porfolio-516623.iam.gserviceaccount.com`, con `roles/secretmanager.secretAccessor`
-  y `roles/aiplatform.user` (habla con Gemini vía Vertex AI por ADC, sin API key).
-- **Secretos** (Secret Manager): `PINECONE_API_KEY` y `GROQ_API_KEY` (guardrail de respaldo; el primario es Gemini
-  vía Vertex). Ya no hace falta `GOOGLE_API_KEY` en prod.
+- **Cuenta de servicio:** `agent-vitae@porfolio-516623.iam.gserviceaccount.com`, con `roles/secretmanager.secretAccessor`,
+  `roles/aiplatform.user` (habla con Gemini vía Vertex AI por ADC, sin API key) y `roles/cloudtrace.agent`
+  (exporta trazas a Cloud Trace, también por ADC).
+- **Secretos** (Secret Manager): `PINECONE_API_KEY`, `GROQ_API_KEY` (guardrail de respaldo; el primario es Gemini
+  vía Vertex), y `ARIZE_API_KEY`/`ARIZE_SPACE_ID` (opcionales: sin ellos no se manda nada a Arize, Cloud Trace
+  sigue andando igual). Ya no hace falta `GOOGLE_API_KEY` en prod.
 - **Variables:** los modelos y la configuración de Pinecone, en `deploy.sh`. `GOOGLE_GENAI_USE_VERTEXAI=TRUE` +
   `GOOGLE_CLOUD_PROJECT`/`GOOGLE_CLOUD_LOCATION` apuntan a Vertex AI en el mismo proyecto que Cloud Run.
   `VITAE_A2A_HOST` es la URL fija de Cloud Run (`<servicio>-<número de proyecto>.<región>.run.app`) y
