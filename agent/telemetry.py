@@ -21,9 +21,10 @@ def _arize_hooks() -> OTelHooks:
 
     exporter = OTLPSpanExporter(
         endpoint="https://otlp.arize.com/v1/traces",
-        # model_id identifica el proyecto en Arize; sin esto rechaza el export
-        # con 400 ("trace export requires project routing").
-        headers={"space_id": space_id, "api_key": api_key, "model_id": "vitae"},
+        # x-project-name identifica el proyecto en Arize; sin esto rechaza el
+        # export con 400 ("trace export requires project routing"). model_id
+        # (probado antes) no es un header sino un atributo de resource: no sirve acá.
+        headers={"space_id": space_id, "api_key": api_key, "x-project-name": "vitae"},
     )
     return OTelHooks(span_processors=[BatchSpanProcessor(exporter)])
 
