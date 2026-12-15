@@ -15,6 +15,9 @@
 #   gcloud projects add-iam-policy-binding "$PROJECT" \
 #     --member "serviceAccount:agent-vitae@${PROJECT}.iam.gserviceaccount.com" \
 #     --role roles/cloudtrace.agent
+# También hace falta la API de Resource Manager habilitada (si no, Cloud Trace
+# rechaza el export de spans con 400 al no poder resolver el proyecto):
+#   gcloud services enable cloudresourcemanager.googleapis.com --project "$PROJECT"
 set -euo pipefail
 
 PROJECT="${PROJECT:-porfolio-516623}"
