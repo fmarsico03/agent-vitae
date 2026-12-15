@@ -29,7 +29,13 @@ def _arize_hooks() -> OTelHooks:
 def setup() -> None:
     """Arma el TracerProvider una sola vez, al arrancar el proceso."""
     resource = get_gcp_resource(project_id=os.getenv("GOOGLE_CLOUD_PROJECT"))
-    gcp_hooks = get_gcp_exporters(enable_cloud_tracing=True)
+    try:
+        gcp_hooks = get_gcp_exporters(enable_cloud_tracing=True)
+    except Exception:
+        # Sin ADC (tests, CI, un local sin `gcloud auth login`) no hay con qué
+        # autenticar a Cloud Trace: sigue sin esa traza en vez de tumbar el agente.
+        logger.warning("No se pudo armar el exporter de Cloud Trace.", exc_info=True)
+        gcp_hooks = OTelHooks()
     maybe_set_otel_providers(
         otel_hooks_to_setup=[gcp_hooks, _arize_hooks()], otel_resource=resource
     )

@@ -39,7 +39,11 @@ class FlushTracesMiddleware:
             await self.app(scope, receive, send)
             return
         await self.app(scope, receive, send)
-        await asyncio.to_thread(trace.get_tracer_provider().force_flush, 5000)
+        # Sin ningún exporter configurado (sin credenciales ni Arize key, p. ej. en
+        # tests), el provider es el proxy de la API de OTel, que no tiene force_flush.
+        flush = getattr(trace.get_tracer_provider(), "force_flush", None)
+        if flush:
+            await asyncio.to_thread(flush, 5000)
 
 
 app.add_middleware(FlushTracesMiddleware)
