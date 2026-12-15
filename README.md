@@ -50,4 +50,4 @@ deploy    empaqueta; no tiene lógica
 
 ## Pendiente del spike
 
-Cada carpeta lista en su README las decisiones que dependen del spike (modelo de embeddings, umbral, fragmentación y detalles de las trazas).
+Cada carpeta lista en su README las decisiones que dependen del spike (modelo de embeddings, umbral y fragmentación). Las trazas ya están resueltas: Cloud Trace y Arize, confirmado en producción.
