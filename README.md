@@ -2,11 +2,11 @@
 
 **Vitae** es un agente que funciona como punto de entrada a mi CV: responde sobre mi perfil, experiencia y formación a partir de una base de conocimiento curada. Está construido con Google ADK, se expone por el protocolo A2A y corre en Cloud Run. Es un proyecto personal de portfolio.
 
-**Estado: MVP local.** El agente responde sobre el CV: un solo agente con guardrails de entrada y salida, recuperación de fragmentos desde Pinecone, modelo de respaldo, mensaje de "no disponible" con link al CV y exposición por A2A. La base de conocimiento y su ingesta están en `ingest/`. Tiene eval de recuperación en el CI; faltan los evals del agente, el deploy y las trazas. Cómo correrlo: ver [`agent/README.md`](agent/README.md).
+**Estado: desplegado.** El agente responde sobre el CV: un solo agente con guardrails de entrada y salida, recuperación de fragmentos desde Pinecone, modelo de respaldo, mensaje de "no disponible" con link al CV y exposición por A2A. La base de conocimiento y su ingesta están en `ingest/`. Tiene eval de recuperación en el CI y trazas por OpenTelemetry; falta el eval del agente. Cómo correrlo: ver [`agent/README.md`](agent/README.md).
 
 ## Arquitectura en una línea
 
-Front estático (repo aparte) → **Vitae** (agente ADK expuesto por A2A en Cloud Run) → Gemini (cadena de modelos) + Pinecone (base de conocimiento). Las trazas salen por OpenTelemetry hacia un Collector (sidecar) con destino a Cloud Trace, Arize y LangSmith.
+Front estático (repo aparte) → **Vitae** (agente ADK expuesto por A2A en Cloud Run) → Gemini vía Vertex AI (cadena de modelos) + Pinecone (base de conocimiento). Las trazas salen por OpenTelemetry directo (sin sidecar) a Cloud Trace y Arize.
 
 ## Estructura
 
@@ -43,9 +43,9 @@ deploy    empaqueta; no tiene lógica
 - Recuperación solo por similitud de coseno, sin LLM ni reranker.
 - Un solo agente con LLM y una sola llamada al modelo principal por pregunta; la recuperación es un paso previo fijo. Los guardrails suman una llamada a un modelo chico antes y otra después.
 - Hooks como callbacks de ADK: guardrail de entrada (`before_model`), guardrail de salida (`after_model`) y cadena de modelos con mensaje de "no disponible" (`on_model_error`).
-- Un solo servicio en Cloud Run, en un proyecto de GCP distinto del proyecto de la API key de Gemini (sin facturación).
+- Un solo servicio en Cloud Run; Gemini vía Vertex AI en el mismo proyecto de GCP (pago por uso, por ADC del service account, sin API key).
 - Estado (caché, limitador) en memoria para el MVP.
-- Collector de trazas como sidecar; el envío de la traza se fuerza antes de responder (a confirmar en el spike).
+- Trazas por OTel directo a Cloud Trace y Arize, sin Collector ni sidecar; el envío se fuerza después de responder, todavía dentro de la request (Cloud Run congela la CPU fuera de eso).
 - Por ahora no se incluyen caché, límites por visitante ni detección de idioma. Los límites por visitante son criterio de aceptación antes de publicar la URL.
 
 ## Pendiente del spike

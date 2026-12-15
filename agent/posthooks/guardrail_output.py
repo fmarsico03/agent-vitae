@@ -35,7 +35,7 @@ async def guardrail_output(
         return None
 
     text = "".join(p.text or "" for p in llm_response.content.parts or [] if not p.thought)
-    if await is_allowed(INSTRUCTION, text):
+    if await is_allowed(INSTRUCTION, text, "output"):
         return None
     return LlmResponse(
         content=types.Content(role="model", parts=[types.Part(text=BLOCKED)]),

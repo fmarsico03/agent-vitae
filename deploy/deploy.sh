@@ -7,10 +7,14 @@
 # Variables opcionales: PROJECT, REGION, SERVICE, FRONT_SERVICE, CV_URL.
 #
 # Antes de desplegar: el service account necesita roles/aiplatform.user en $PROJECT
-# (habla con Gemini vía Vertex AI, sin API key) — se otorga una sola vez:
+# (habla con Gemini vía Vertex AI, sin API key) y roles/cloudtrace.agent (exporta
+# trazas a Cloud Trace, también sin API key) — se otorgan una sola vez:
 #   gcloud projects add-iam-policy-binding "$PROJECT" \
 #     --member "serviceAccount:agent-vitae@${PROJECT}.iam.gserviceaccount.com" \
 #     --role roles/aiplatform.user
+#   gcloud projects add-iam-policy-binding "$PROJECT" \
+#     --member "serviceAccount:agent-vitae@${PROJECT}.iam.gserviceaccount.com" \
+#     --role roles/cloudtrace.agent
 set -euo pipefail
 
 PROJECT="${PROJECT:-porfolio-516623}"
@@ -61,6 +65,9 @@ ENV_VARS=(
 SECRETS=(
   "GROQ_API_KEY=GROQ_API_KEY:latest"
   "PINECONE_API_KEY=PINECONE_API_KEY:latest"
+  # Opcionales: sin ellos, el agente no manda trazas a Arize (sí a Cloud Trace, que no los necesita).
+  "ARIZE_API_KEY=ARIZE_API_KEY:latest"
+  "ARIZE_SPACE_ID=ARIZE_SPACE_ID:latest"
 )
 
 join() { local IFS=","; echo "$*"; }
